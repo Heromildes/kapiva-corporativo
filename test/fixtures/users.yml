@@ -5,6 +5,7 @@ admin:
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   name: Admin User
   user_type: admin
+  role: gerente
   created_at: <%= 10.days.ago %>
   updated_at: <%= 10.days.ago %>
 
@@ -13,6 +14,8 @@ employee:
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   name: Employee User
   user_type: employee
+  role: analista
+  phone: "11999999999"
   created_at: <%= 5.days.ago %>
   updated_at: <%= 5.days.ago %>
 
@@ -21,5 +24,7 @@ employee_two:
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   name: Employee Two
   user_type: employee
+  role: assistente
+  phone: "11888888888"
   created_at: <%= 3.days.ago %>
   updated_at: <%= 3.days.ago %>

@@ -1,0 +1,129 @@
+<% content_for :title, "Explicação - #{@topic_summary.content}" %>
+
+<main class="main-content w-full px-[var(--margin-x)] pb-8"
+      style="min-h-screen"
+>
+  <% if @topic_summary.result.present? %>
+    <% summary_json = @topic_summary.result %>
+
+    <div
+      class="card
+             bg-white
+             max-w-5xl
+             w-full
+             mx-auto
+             rounded-lg
+             overflow-hidden
+             flex
+             flex-col
+             mt-8"
+    >
+      <!-- Cabeçalho -->
+      <div class="w-full bg-success text-white px-6 py-4">
+        <div class="flex items-center justify-center relative">
+          <h2 class="text-xl lg:text-2xl font-medium text-center">
+            <%= @topic_summary.subject %> – <%= @topic_summary.content %>
+          </h2>
+        </div>
+      </div>
+
+      <!-- Corpo -->
+      <div class="px-4 pb-4 sm:px-5 flex-1 flex flex-col">
+        <!-- Swiper -->
+        <div
+          x-data
+          x-init="
+            $nextTick(() => {
+              if (typeof Swiper !== 'undefined') {
+                $el._x_swiper = new Swiper($el, {
+                  slidesPerView: 1,
+                  spaceBetween: 30,
+                  navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev'
+                  },
+                  pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true
+                  },
+                  keyboard: {
+                    enabled: true
+                  }
+                });
+              }
+            })
+          "
+          class="swiper max-w-3xl w-full mx-auto"
+          style="height: 60vh; min-height: 400px;"
+        >
+          <div class="swiper-wrapper items-start" aria-live="polite">
+            <% summary_json["topicos"].each_with_index do |topico, idx| %>
+              <div
+                class="swiper-slide flex flex-col justify-center px-9 md:px-12 pl-10"
+                role="group"
+                aria-label="<%= idx + 1 %> / <%= summary_json["topicos"].size + 1 %>"
+                style="user-select: text; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;"
+              >
+                <h3 class="mt-6 font-medium mb-2 text-xl">
+                  <%= sanitize(topico["titulo"], tags: %w[b strong i em u p br ul ol li code span pre], attributes: []) %>
+                </h3>
+                <div class="prose mt-2 max-w-none text-lg">
+                  <%= sanitize(topico["conteudo"], tags: %w[b strong i em u p br ul ol li code span pre], attributes: %w[class]) %>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Slide de Conclusão -->
+            <div
+              class="swiper-slide flex flex-col justify-center px-9 md:px-12 pl-10"
+              role="group"
+              aria-label="<%= summary_json["topicos"].size + 1 %> / <%= summary_json["topicos"].size + 1 %>"
+              style="user-select: text; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;"
+            >
+              <h3 class="mt-10 font-medium mb-2 text-xl">Conclusão:</h3>
+              <div class="prose mt-2 max-w-none text-lg">
+                <%= sanitize(summary_json["conclusao"], tags: %w[b strong i em u p br ul ol li code span pre], attributes: []) %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navegação -->
+          <div class="swiper-button-next" style="--swiper-navigation-size:1.5rem;"></div>
+          <div class="swiper-button-prev" style="--swiper-navigation-size:1.5rem;"></div>
+          <span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span>
+        </div>
+
+        <!-- Botões -->
+        <div class="flex justify-between items-center space-x-2 pt-4">
+          <!-- Botão Voltar -->
+          <div class="flex items-center space-x-2">
+            <%= link_to admin_trail_path(@trail), class: "btn bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success/90", data: { turbo: false } do %>
+              <svg xmlns="http://www.w3.org/2000/svg"
+                  class="size-5"
+                  style="margin-right: 5px;"
+                  width="24" height="24" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              Voltar
+            <% end %>
+          </div>
+        </div>
+        
+        <!-- Paginação desktop -->
+        <div class="hidden sm:block swiper-pagination"></div>
+      </div>
+    </div>
+  <% else %>
+    <div class="card mt-8">
+      <p class="text-center py-8">Explicação não disponível.</p>
+    </div>
+  <% end %>
+</main>
+
+<!-- Swiper CSS e JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" data-turbo-eval="false"></script>
+

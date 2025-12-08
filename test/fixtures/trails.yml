@@ -1,15 +1,15 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  title: MyString
-  description: MyText
-  steps: 
-  owner: one
+  title: Trail One
+  description: Description of trail one
+  owner: admin
   published: false
+  steps: []
 
 two:
-  title: MyString
-  description: MyText
-  steps: 
-  owner: two
+  title: Trail Two
+  description: Description of trail two
+  owner: admin
   published: false
+  steps: []

@@ -1,9 +1,6 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  code: MyString
-  user: one
-
-two:
-  code: MyString
-  user: two
+# Trail dones fixtures - deixar vazio por enquanto ou usar referências válidas
+# one:
+#   code: topic_1
+#   user: employee

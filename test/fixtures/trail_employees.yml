@@ -1,9 +1,6 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  trail: one
-  employee: one
-
-two:
-  trail: two
-  employee: two
+# Trail employees fixtures - deixar vazio por enquanto ou usar referências válidas
+# one:
+#   trail: one
+#   employee: employee

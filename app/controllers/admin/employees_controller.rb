@@ -79,7 +79,11 @@ module Admin
     end
 
     def employee_params
-      params.require(:user).permit(:name, :email, :phone, :role)
+      # Não permitir atualização de email
+      permitted = params.require(:user).permit(:name, :phone, :role)
+      # Permitir email apenas na criação
+      permitted[:email] = params[:user][:email] if action_name == 'create'
+      permitted
     end
   end
 end

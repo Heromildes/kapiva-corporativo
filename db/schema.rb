@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_08_132844) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_08_172643) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -41,6 +41,22 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_132844) do
     t.bigint "trail_id", null: false
     t.datetime "updated_at", null: false
     t.index ["trail_id"], name: "index_topic_attachments_on_trail_id"
+  end
+
+  create_table "topic_summaries", force: :cascade do |t|
+    t.string "content"
+    t.datetime "created_at", null: false
+    t.text "observations"
+    t.bigint "owner_id", null: false
+    t.jsonb "result", default: {}
+    t.string "size"
+    t.string "subject"
+    t.string "topic_uid", null: false
+    t.bigint "trail_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_topic_summaries_on_owner_id"
+    t.index ["trail_id", "topic_uid"], name: "index_topic_summaries_on_trail_id_and_topic_uid", unique: true
+    t.index ["trail_id"], name: "index_topic_summaries_on_trail_id"
   end
 
   create_table "trail_dones", force: :cascade do |t|
@@ -103,6 +119,8 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_132844) do
   add_foreign_key "employee_group_employees", "users", column: "employee_id"
   add_foreign_key "employee_groups", "users", column: "owner_id"
   add_foreign_key "topic_attachments", "trails"
+  add_foreign_key "topic_summaries", "trails"
+  add_foreign_key "topic_summaries", "users", column: "owner_id"
   add_foreign_key "trail_dones", "users"
   add_foreign_key "trail_employee_groups", "employee_groups"
   add_foreign_key "trail_employee_groups", "trails"

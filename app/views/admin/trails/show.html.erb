@@ -232,7 +232,11 @@
                                     <% case topic_category %>
                                     <% when 'explanation' %>
                                       <li>
-                                        <a href="#" class="flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white">Gerar explicação</a>
+                                        <% if @generated_summaries[topic_id] %>
+                                          <%= link_to 'Ver explicação', show_summary_admin_trail_path(@trail, topic_uid: topic_id), class: "flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white" %>
+                                        <% else %>
+                                          <a href="#" @click.prevent="$dispatch('open-explanation-modal', { id: '<%= topic_id %>', title: '<%= (topic[:title] || topic['title'] || '').gsub("'", "\\'") %>', stepId: <%= step['id'] %>, moduleId: '<%= module_item['id'] %>', topicId: '<%= topic_id %>' }); open = false" class="flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white">Gerar explicação</a>
+                                        <% end %>
                                       </li>
                                     <% when 'exercise' %>
                                       <li>
@@ -353,6 +357,54 @@
   </div>
 </main>
 
+<!-- Modal para gerar explicação -->
+<div x-data="modalManager()" x-init="init()">
+  <template x-teleport="#x-teleport-target">
+    <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+        x-show="showExplanationModal"
+        role="dialog"
+        @keydown.window.escape="closeExplanationModal()">
+      <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300" @click="closeExplanationModal()" x-show="showExplanationModal"></div>
+      <div class="relative w-full max-w-lg origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700" x-show="showExplanationModal">
+        <div class="flex justify-between rounded-t-lg bg-slate-200 px-4 py-3 dark:bg-navy-800 sm:px-5">
+          <h3 class="text-base font-medium text-slate-700 dark:text-navy-100">Gerar explicação</h3>
+          <button @click="closeExplanationModal()" class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-slate-300/20">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="px-4 py-4 sm:px-5">
+          <form x-ref="explanationForm" @submit.prevent="submitExplanationForm" action="<%= generate_summary_admin_trail_path(@trail) %>" method="post">
+            <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <input type="hidden" name="topic_uid" x-model="currentTopic.topicId">
+            <div class="space-y-4">
+              <label class="block">
+                <span>Tamanho da explicação</span>
+                <select name="size" class="form-select mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900" required>
+                  <option value="grande">Grande e contextualizada</option>
+                  <option value="curto">Curta e objetiva</option>
+                </select>
+              </label>
+              <label class="block">
+                <span>Observações (opcional):</span>
+                <textarea name="observations" rows="3" maxlength="2000" placeholder="Algumas informações extras..." class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900"></textarea>
+              </label>
+              <div class="space-x-2 text-right">
+                <button type="button" @click="closeExplanationModal()" class="btn min-w-[7rem] rounded-full border border-slate-300 font-medium text-slate-800 hover:bg-slate-150">Cancelar</button>
+                <button type="submit" class="btn min-w-[7rem] relative rounded-full bg-success font-medium text-white hover:bg-success-focus" :disabled="explanationLoading">
+                  <span :class="{'opacity-0': explanationLoading}">Gerar explicação</span>
+                  <span x-show="explanationLoading" class="absolute inset-0 flex items-center justify-center">Gerando...</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
 <script>
 function trailData() {
   return {
@@ -368,6 +420,33 @@ function trailData() {
         });
       });
       return count;
+    }
+  };
+}
+
+function modalManager() {
+  return {
+    showExplanationModal: false,
+    explanationLoading: false,
+    currentTopic: { id: '', title: '', stepId: null, moduleId: '', topicId: '' },
+
+    init() {
+      window.addEventListener('open-explanation-modal', (event) => {
+        this.currentTopic = event.detail;
+        this.showExplanationModal = true;
+      });
+    },
+
+    closeExplanationModal() {
+      this.showExplanationModal = false;
+      this.explanationLoading = false;
+    },
+
+    submitExplanationForm() {
+      this.explanationLoading = true;
+      setTimeout(() => { 
+        this.$refs.explanationForm.submit(); 
+      }, 50);
     }
   };
 }

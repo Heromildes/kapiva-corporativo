@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  trail: one
+  topic_uid: MyString
+  subject: MyString
+  content: MyString
+  size: MyString
+  observations: MyText
+  result: 
+  owner: one
+
+two:
+  trail: two
+  topic_uid: MyString
+  subject: MyString
+  content: MyString
+  size: MyString
+  observations: MyText
+  result: 
+  owner: two

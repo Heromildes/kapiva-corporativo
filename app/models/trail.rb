@@ -6,9 +6,10 @@ class Trail < ApplicationRecord
   belongs_to :owner, class_name: 'User'
   has_many :trail_employees, dependent: :destroy
   has_many :employees, through: :trail_employees, source: :employee
-  has_many :trail_employee_groups, dependent: :destroy
-  has_many :employee_groups, through: :trail_employee_groups
-  has_many :topic_attachments, dependent: :destroy
+      has_many :trail_employee_groups, dependent: :destroy
+      has_many :employee_groups, through: :trail_employee_groups
+      has_many :topic_attachments, dependent: :destroy
+      has_many :topic_summaries, dependent: :destroy
   
   # Validations
   validates :title, presence: true, length: { minimum: 3, maximum: 100 }

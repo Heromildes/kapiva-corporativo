@@ -16,6 +16,8 @@ Rails.application.routes.draw do
         patch 'steps/:step_id/modules/:module_id/topics/:topic_id', to: 'trails#update_topic', as: :update_topic
         delete 'steps/:step_id/modules/:module_id/topics/:topic_id', to: 'trails#delete_topic', as: :delete_topic
         post 'toggle_topic', to: 'trails#toggle_topic', as: :toggle_topic
+        post 'generate_summary', to: 'trails#generate_summary', as: :generate_summary
+        get 'show_summary', to: 'trails#show_summary', as: :show_summary
       end
     end
     resources :employee_groups do

@@ -1,13 +1,17 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
-  description: MyText
-  owner: one
-  invite_token: MyString
+group_one:
+  name: Grupo de Vendas
+  description: Grupo para equipe de vendas
+  owner: admin
+  invite_token: <%= SecureRandom.urlsafe_base64(12) %>
+  created_at: <%= 5.days.ago %>
+  updated_at: <%= 5.days.ago %>
 
-two:
-  name: MyString
-  description: MyText
-  owner: two
-  invite_token: MyString
+group_two:
+  name: Grupo de Marketing
+  description: Grupo para equipe de marketing
+  owner: admin
+  invite_token: <%= SecureRandom.urlsafe_base64(12) %>
+  created_at: <%= 3.days.ago %>
+  updated_at: <%= 3.days.ago %>

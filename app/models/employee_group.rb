@@ -36,7 +36,11 @@ class EmployeeGroup < ApplicationRecord
   end
   
   def remove_employee(employee)
-    employee_group_employees.find_by(employee: employee)&.destroy
+    relation = employee_group_employees.find_by(employee: employee)
+    return false unless relation
+    
+    relation.destroy
+    true
   end
   
   def has_employee?(employee)

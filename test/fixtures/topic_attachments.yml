@@ -1,9 +1,6 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  trail: one
-  topic_uid: MyString
-
-two:
-  trail: two
-  topic_uid: MyString
+# Topic attachments fixtures - deixar vazio por enquanto ou usar referências válidas
+# one:
+#   trail: one
+#   topic_uid: topic_1

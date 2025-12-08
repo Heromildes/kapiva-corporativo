@@ -2,7 +2,7 @@ require 'set'
 
 module Admin
   class TrailsController < BaseController
-    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic]
+    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary]
 
     def index
       @trails = current_user.owned_trails.recent
@@ -77,9 +77,14 @@ module Admin
           # Load completed topics
           @completed_topics = Set.new(current_user.trail_dones.where(code: topic_ids).pluck(:code))
           
-          # Placeholder for summaries and exercise_lists (not implemented yet)
-          # @generated_summaries = {}
-          # @generated_exercise_lists = {}
+          # Load topic summaries
+          @generated_summaries = {}
+          @trail.topic_summaries.each do |summary|
+            @generated_summaries[summary.topic_uid] = summary
+          end
+          
+          # Placeholder for exercise_lists (not implemented yet)
+          @generated_exercise_lists = {}
         end
         format.json do
           render json: {
@@ -468,7 +473,81 @@ module Admin
       redirect_to admin_trail_path(@trail, step_id: step_id, module_id: module_id) + "#module_#{module_id}"
     end
 
+    def generate_summary
+      topic_uid = params[:topic_uid] || params[:code]
+      
+      # Verificar se já existe summary para este tópico
+      existing_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      if existing_summary
+        redirect_to show_summary_admin_trail_path(@trail, topic_uid: topic_uid), notice: 'Explicação já existe para este tópico.'
+        return
+      end
+
+      # Buscar informações do tópico
+      topic = find_topic_in_steps(topic_uid)
+      unless topic
+        redirect_to admin_trail_path(@trail), alert: 'Tópico não encontrado.'
+        return
+      end
+
+      # Gerar summary usando o serviço
+      service = GenerateTopicSummary.new(
+        subject: @trail.title,
+        content: topic[:title] || topic['title'],
+        size: params[:size] || 'curto',
+        observations: params[:observations] || '',
+        timeout: 90
+      )
+
+      result = service.call
+
+      Rails.logger.info "[TrailsController#generate_summary] Result: #{result.inspect}"
+
+      if result[:success]
+        # Criar o TopicSummary
+        topic_summary = @trail.topic_summaries.create!(
+          topic_uid: topic_uid,
+          subject: @trail.title,
+          content: topic[:title] || topic['title'],
+          size: params[:size] || 'curto',
+          observations: params[:observations] || '',
+          result: result[:result],
+          owner: current_user
+        )
+
+        redirect_to show_summary_admin_trail_path(@trail, topic_uid: topic_uid), notice: 'Explicação gerada com sucesso!'
+      else
+        Rails.logger.error "[TrailsController#generate_summary] Erro: #{result[:error]}"
+        redirect_to admin_trail_path(@trail), alert: "Erro ao gerar explicação: #{result[:error]}"
+      end
+    end
+
+    def show_summary
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        redirect_to admin_trail_path(@trail), alert: 'Explicação não encontrada.'
+        return
+      end
+
+      # Buscar informações do tópico para contexto
+      @topic = find_topic_in_steps(topic_uid)
+    end
+
     private
+
+    def find_topic_in_steps(topic_uid)
+      (@trail.steps || []).each do |step|
+        (step['modules'] || []).each do |module_item|
+          (module_item['topics'] || []).each do |topic|
+            topic_id = (topic[:id] || topic['id']).to_s
+            return topic if topic_id == topic_uid.to_s
+          end
+        end
+      end
+      nil
+    end
 
     def set_trail
       @trail = current_user.owned_trails.find(params[:id])
