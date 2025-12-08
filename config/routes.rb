@@ -19,6 +19,7 @@ Rails.application.routes.draw do
         post 'generate_summary', to: 'trails#generate_summary', as: :generate_summary
         get 'show_summary', to: 'trails#show_summary', as: :show_summary
         post 'generate_point_explanation', to: 'trails#generate_point_explanation', as: :generate_point_explanation
+        get 'check_generation_status', to: 'trails#check_generation_status', as: :check_generation_status
       end
     end
     resources :employee_groups do

@@ -2,7 +2,7 @@ require 'set'
 
 module Admin
   class TrailsController < BaseController
-    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation]
+    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation, :check_generation_status]
 
     def index
       @trails = current_user.owned_trails.recent
@@ -85,6 +85,9 @@ module Admin
           
           # Placeholder for exercise_lists (not implemented yet)
           @generated_exercise_lists = {}
+          
+          # Verificar se está gerando explicações
+          @generating = params[:generating] == 'true'
         end
         format.json do
           render json: {
@@ -94,6 +97,32 @@ module Admin
           }
         end
       end
+    end
+    
+    def check_generation_status
+      # Verificar se todas as explicações foram geradas
+      # Contar quantos tópicos de explicação existem
+      total_explanation_topics = 0
+      (@trail.steps || []).each do |step|
+        (step['modules'] || []).each do |module_item|
+          (module_item['topics'] || []).each do |topic|
+            category = topic[:category] || topic['category']
+            if category == 'explanation'
+              total_explanation_topics += 1
+            end
+          end
+        end
+      end
+      
+      generated_count = @trail.topic_summaries.count
+      # Considera completo se summaries_generated_at foi definido OU se já gerou todas as explicações
+      completed = @trail.summaries_generated_at.present? || (total_explanation_topics > 0 && generated_count >= total_explanation_topics)
+      
+      render json: {
+        completed: completed,
+        generated: generated_count,
+        total: total_explanation_topics
+      }
     end
 
     def edit
@@ -199,8 +228,11 @@ module Admin
             TrailEmployee.create(trail: trail, employee: employee)
           end
           
-          flash[:notice] = "Trilha gerada com sucesso!"
-          redirect_to admin_trail_path(trail)
+          # Iniciar job em background para gerar explicações
+          GenerateTrailSummariesJob.perform_later(trail.id, current_user.id)
+          
+          flash[:notice] = "Trilha gerada com sucesso! Gerando explicações..."
+          redirect_to admin_trail_path(trail, generating: true)
         else
           Rails.logger.error "Erro ao salvar trilha: #{trail.errors.full_messages.join(', ')}"
           flash[:error] = "Ocorreu um erro ao salvar a trilha. Tente novamente."

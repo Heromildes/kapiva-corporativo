@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_08_172643) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_08_212229) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -93,6 +93,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_172643) do
     t.bigint "owner_id", null: false
     t.boolean "published", default: false
     t.jsonb "steps", default: "[]", null: false
+    t.datetime "summaries_generated_at"
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.index ["owner_id"], name: "index_trails_on_owner_id"
