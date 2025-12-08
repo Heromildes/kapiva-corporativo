@@ -1,0 +1,62 @@
+<main class="grid w-full grow grid-cols-1 place-items-center">
+  <div class="w-full max-w-[26rem] p-4 sm:px-5">
+    <div class="text-center">
+      <%= image_tag "logo-kapiva.svg", class: "mx-auto size-16", alt: "logo" %>
+      <div class="mt-4">
+        <h2 class="text-2xl font-semibold text-slate-600 dark:text-navy-100">
+          Recuperação de senha
+        </h2>
+        <p class="text-success text-sm dark:text-navy-300">
+          Se o email existir, você receberá instruções para recuperar sua senha.
+        </p>
+      </div>
+    </div>
+
+    <div class="card mt-5 rounded-lg p-5 lg:p-7">
+      <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, turbo: false } ) do |f| %>
+
+        <label class="block mt-3">
+          <span>Email:</span>
+          <span class="relative mt-1.5 flex">
+            <%= f.email_field :email,
+                  autofocus: true,
+                  autocomplete: "email",
+                  class: "form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                  placeholder:"Seu Email" %>
+            <span
+              class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="size-5 transition-colors duration-200"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+            </span>
+          </span>
+        </label>
+
+        <%= f.submit "Enviar email com instruções", class: "btn mt-5 w-full bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90" %>
+
+        <div class="mt-4 text-center text-xs+">
+          <p class="line-clamp-1">
+            <span>Lembrou da sua senha?</span>
+            <%= link_to new_user_session_path, class: "text-success transition-colors hover:text-success-focus dark:text-success-light dark:hover:text-success" do %>
+              Voltar.
+            <% end %>
+          </p>
+        </div>
+
+      <% end %>
+    </div>
+  </div>
+</main>
+

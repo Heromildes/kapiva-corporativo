@@ -1,0 +1,109 @@
+
+
+
+ <main class="main-content w-full px-[var(--margin-x)] pb-8">
+ 
+        <div class="flex items-center space-x-4 py-5 lg:py-6">
+          <h2 class="text-xl font-medium text-slate-800 dark:text-navy-50 lg:text-2xl">
+            Configurações
+          </h2>
+          <div class="hidden h-full py-1 sm:flex">
+            <div class="h-full w-px bg-slate-300 dark:bg-navy-600"></div>
+          </div>
+          <ul class="hidden flex-wrap items-center space-x-2 sm:flex">
+            <li class="flex items-center space-x-2">
+              <a class="text-success transition-colors hover:text-success-focus dark:text-success-light dark:hover:text-success" href="<%= root_path %>">Inicio</a>
+              <svg x-ignore="" xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </li>
+            <li>Configurações</li>
+          </ul>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:gap-5 lg:gap-6">
+          <div class="card px-4 pb-4 sm:px-5">
+            <div class="my-3 flex h-8 items-center justify-between">
+              <h2 class="font-medium tracking-wide text-slate-700 line-clamp-1 dark:text-navy-100 lg:text-base">
+                Configurar perfil
+              </h2>
+            </div>
+
+            <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
+              <%= render "devise/shared/error_messages", resource: resource %>
+            <div class="flex space-x-4">
+              <div class="w-1/2">
+                <label class="block">
+                  <span>Nome</span>
+                  <%= f.text_field :name, autofocus: true, autocomplete: "name", class: "mt-2 form-input w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900", required: true %>
+                </label>
+              </div>
+              <div class="w-1/2">
+                <label class="block">
+                  <span>Email</span>
+                  <%= f.email_field :email, autofocus: true, autocomplete: "email", disabled: true, class: "mt-2 form-input w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900", required: true %>
+                </label>
+              </div>
+            </div>
+            <div class="flex space-x-4 mt-3">
+              <div class="w-1/2">
+                <label class="block">
+                  <span>Telefone</span>
+                  <%= f.text_field :phone, autofocus: true, autocomplete: "phone", class: "mt-2 form-input w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900", required: true %>
+                </label>
+              </div>
+              <div class="w-1/2">
+                <label class="block">
+                  <span>Senha <span class="text-error">*</span></span>
+                  <%= f.password_field :current_password, autocomplete: "current-password", class: "mt-2 form-input w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900", placeholder: "Digite sua senha", required: true %>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-4">
+              <%= f.submit "Salvar", class: "btn min-w-[7rem] bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90 flex items-center justify-center space-x-2" %>
+            </div>
+
+            <% end %>
+          </div>
+        </div>
+
+        <div class="grid mt-10 grid-cols-1 gap-4 sm:gap-5 lg:gap-6">
+          <div class="card px-4 pb-4 sm:px-5">
+            <div class="my-3 flex h-8 items-center justify-between">
+              <h2 class="font-medium tracking-wide text-slate-700 line-clamp-1 dark:text-navy-100 lg:text-base">
+                Alterar senha
+              </h2>
+            </div>
+
+            <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
+              <%= render "devise/shared/error_messages", resource: resource %>
+
+            <div class="">
+              <div class="">
+                <label class="block">
+                  <span>Senha atual</span>
+                  <%= f.password_field :current_password, autocomplete: "current-password", placeholder: "Digite sua senha atual", class: "mt-2 form-input w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900", required: true %>
+                </label>
+              </div>
+            </div>
+                <label class="block mt-3">
+                  <span>Nova senha</span>
+                  <%= f.password_field :password, autocomplete: "password", placeholder: "Digite uma nova senha", class: "mt-2 form-input w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900"%>
+                </label>
+                <label class="block mt-3">
+                  <span>Confirmar nova senha</span>
+                  <%= f.password_field :password_confirmation, autocomplete: "password_confirmation", placeholder: "Digite novamente a nova senha", class: "mt-2 form-input w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900"%>
+                </label>
+
+            <div class="flex justify-end space-x-2 pt-4">
+              <%= f.submit "Salvar", class: "btn min-w-[7rem] bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90 flex items-center justify-center space-x-2" %>
+            </div>
+
+            <% end %>
+          </div>
+        </div>
+
+
+
+</main>

@@ -1,0 +1,130 @@
+<main class="grid w-full grow grid-cols-1 place-items-center">
+  <div class="w-full max-w-[26rem] p-4 sm:px-5">
+    <div class="text-center">
+      <%= image_tag "logo-kapiva.svg", class: "mx-auto size-16", alt: "logo" %>
+      <div class="mt-4">
+        <h2 class="text-2xl font-semibold text-slate-600 dark:text-navy-100">
+          Entrar na sua conta
+        </h2>
+        <p class="text-slate-400 text-sm dark:text-navy-300">
+          Preencha seu email e senha
+        </p>
+      </div>
+    </div>
+
+    <% if flash[:notice].present? %>
+      <script>
+        alert("<%= j flash[:notice] %>");
+      </script>
+    <% end %>
+
+    <div class="card mt-5 rounded-lg p-5 lg:p-7">
+      <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { data: { turbo: false } }) do |f| %>
+
+        <!-- ALERTA DE SENHA/EMAIL INVÁLIDOS -->
+        <% if flash[:alert].present? %>
+          <div class="alert flex space-x-2 rounded-lg border border-error px-4 py-4 text-error">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                    clip-rule="evenodd">
+              </path>
+            </svg>
+            <!-- A mensagem do Devise aparece aqui -->
+            <p><%= flash[:alert] %></p>
+          </div>
+        <% end %>
+        <!-- FIM DO ALERTA -->
+
+        <label class="block mt-3">
+          <span>Email:</span>
+          <span class="relative mt-1.5 flex">
+            <%= f.email_field :email,
+                  autofocus: true,
+                  autocomplete: "email",
+                  class: "form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                  placeholder:"Seu Email" %>
+            <span
+              class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="size-5 transition-colors duration-200"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+            </span>
+          </span>
+        </label>
+
+        <label class="mt-4 block">
+          <span>Senha:</span>
+          <span class="relative mt-1.5 flex">
+            <%= f.password_field :password,
+                  autocomplete: "current-password",
+                  class:"form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                  placeholder:"Digite sua senha" %>
+            <span
+              class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="size-5 transition-colors duration-200"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                />
+              </svg>
+            </span>
+          </span>
+        </label>
+
+        <div class="mt-4 flex items-center justify-between space-x-2">
+          <label class="inline-flex items-center space-x-2">
+            <%= f.check_box :remember_me,
+                  class: "form-checkbox is-basic size-5 rounded border-slate-400/70 checked:border-success checked:bg-success hover:border-success focus:border-success dark:border-navy-400 dark:checked:border-success dark:checked:bg-success dark:hover:border-success dark:focus:border-success" %>
+            <span class="line-clamp-1">Lembrar</span>
+          </label>
+          <a
+            href="<%= new_user_password_path %>"
+            class="text-xs text-success transition-colors line-clamp-1 hover:text-slate-800 focus:text-slate-800 dark:text-navy-300 dark:hover:text-navy-100 dark:focus:text-navy-100"
+          >
+            Esqueceu sua senha?
+          </a>
+        </div>
+
+        <%= f.submit "Entrar", class: "btn mt-5 w-full bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90" %>
+
+        <div class="mt-4 text-center text-xs+">
+          <p class="line-clamp-1">
+            <span>Não possui uma conta?</span>
+            <%= link_to new_user_registration_path, class: "text-success transition-colors hover:text-success-focus dark:text-success-light dark:hover:text-success" do %>
+              Clique aqui.
+            <% end %>
+          </p>
+        </div>
+
+      <% end %>
+    </div>
+
+    <div class="mt-8 flex justify-center text-xs text-slate-400 dark:text-navy-300">
+      <a href="#">Privacy Notice</a>
+      <div class="mx-3 my-1 w-px bg-slate-200 dark:bg-navy-500"></div>
+      <a href="#">Term of service</a>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,110 @@
+/* Propshaft (Rails 8) - app.css is loaded separately via stylesheet_link_tag */
+  .button-sidebar-mobile {
+     display: none;
+   }
+ 
+   .button-sidebar-desktop {
+     display: block;
+   }
+ 
+  @media screen and (max-width: 1024px) { /* Menu desktop oculto em tablets e celulares */
+     .sidebar-desktop {
+         display: none !important;
+     }
+     .button-sidebar-mobile {
+         display: block; /* Ou flex, se precisar */
+     }
+     .button-sidebar-desktop {
+         display: none; /* Ou flex, se precisar */
+     }
+     .desktop-button {
+       display: none !important;
+     }
+     .btn-voltar {
+       display: none !important;
+     }
+   }
+ 
+   @media screen and (min-width: 1024px) { /* Menu desktop oculto em tablets e celulares */
+     .mobile-button {
+       display: none !important;
+     }
+   }
+ 
+ /* Animação Transição Turbo */
+ 
+ /* Estado inicial para o fade out */
+ .fade-out {
+   opacity: 0;
+   transition: opacity 0.3s ease-out;
+ }
+ 
+ /* Para o fade in, vamos usar uma animação com keyframes */
+ .fade-in {
+   animation: fadeIn 0.3s forwards;
+ }
+ 
+ @keyframes fadeIn {
+   from {
+     opacity: 0;
+   }
+   to {
+     opacity: 1;
+   }
+ }
+ 
+ /* Animação da paginação */
+   @layer utilities {
+     .item-fade {
+       opacity: 0;
+       transform: translateY(10px);
+       animation: fadeInUp 0.4s ease-out forwards;
+     }
+ 
+     @keyframes fadeInUp {
+       to {
+         opacity: 1;
+         transform: translateY(0);
+       }
+     }
+   }
+ 
+   .btn span{font-weight: 600;}
+ 
+ 
+ 
+   @media (min-width: 640px) and (max-width: 1023px) {
+     #items-list {
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+     }
+     #items-list-review {
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+     }
+   }
+ 
+ .barra-nivel {
+   width: 100%;
+ }
+ 
+ @media (min-width: 1024px) {
+   .barra-nivel {
+     width: 64%;
+   }
+   .recomendacoes-free {
+     height: 460px;
+   }
+   .recomendacoes-premium {
+     height: 510px;
+   }
+ }
+ 
+ .barra-progresso {
+   width: 100%;
+ }
+ 
+ @media (min-width: 1024px) {
+   .barra-progresso {
+     width: 64%;
+   }
+ }
+ 

@@ -1,0 +1,305 @@
+    <script>
+      window.addEventListener("DOMContentLoaded", () => Alpine.start());
+    </script>
+
+    <script>
+      function initCopyButtons() {
+        // Primeiro, remover event listeners duplicados (opcional, se necessário)
+        document.querySelectorAll('.copy-link').forEach(button => {
+          button.replaceWith(button.cloneNode(true));
+        });
+
+        const copyButtons = document.querySelectorAll('.copy-link');
+        copyButtons.forEach(button => {
+          button.addEventListener('click', function() {
+            const link = this.getAttribute('data-link');
+            navigator.clipboard.writeText(link)
+              .then(function() {
+                alert('Link copiado para a área de transferência!');
+              })
+              .catch(function(err) {
+                alert('Erro ao copiar o link: ' + err);
+              });
+          });
+        });
+      }
+
+      document.addEventListener("turbo:load", function() {
+        initCopyButtons();
+      });
+
+      // Remove os event listeners antes de o Turbo armazenar a página em cache
+      document.addEventListener("turbo:before-cache", function() {
+        document.querySelectorAll('.copy-link').forEach(button => {
+          button.replaceWith(button.cloneNode(true));
+        });
+      });
+    </script>
+
+    <script>
+      // Função para selecionar o elemento main que contém o conteúdo principal
+      function getMainContent() {
+        return document.querySelector("main.main-content");
+      }
+
+      // Antes de renderizar um novo conteúdo, aplica o efeito de fade-out
+      document.addEventListener("turbo:before-render", function(event) {
+        const main = getMainContent();
+        if (main) {
+          // Adiciona a classe para fade-out
+          main.classList.add("fade-out");
+        }
+      });
+
+      // Quando a nova página for carregada, remove a classe de fade-out e adiciona o fade-in
+      document.addEventListener("turbo:load", function(event) {
+        const main = getMainContent();
+        if (main) {
+          // Remove a classe de fade-out (caso ainda esteja aplicada)
+          main.classList.remove("fade-out");
+
+          // Adiciona a classe para o fade-in
+          main.classList.add("fade-in");
+
+          // Após a duração da animação, remove a classe de fade-in para evitar conflitos futuros
+          setTimeout(function() {
+            main.classList.remove("fade-in");
+          }, 300); // Tempo em milissegundos deve coincidir com o definido na animação
+        }
+      });
+
+      // Antes que o Turbo armazene a página em cache, remove as classes para evitar efeitos residuais
+      document.addEventListener("turbo:before-cache", function() {
+        const main = getMainContent();
+        if (main) {
+          main.classList.remove("fade-out", "fade-in");
+        }
+      });
+    </script>
+
+    <script>
+      document.addEventListener("turbo:before-cache", function() {
+        // Reseta o estado do menu lateral antes que o Turbo armazene a página em cache.
+        if (window.Alpine && window.Alpine.store && window.Alpine.store("global")) {
+          window.Alpine.store("global").isSidebarExpanded = false;
+        }
+      });
+    </script>
+
+<!-- Contador de caracteres -->
+<script>
+  document.addEventListener("turbo:load", function () {
+    const textareas = document.querySelectorAll("textarea");
+
+    textareas.forEach((textarea) => {
+      const counter = textarea.closest("label").querySelector(".char-count");
+      if (!counter) return;
+
+      const max = parseInt(textarea.getAttribute("maxlength"), 10);
+
+      const updateCount = () => {
+        const currentLength = textarea.value.length;
+        counter.textContent = currentLength;
+        if (currentLength > max) {
+          textarea.value = textarea.value.substring(0, max);
+        }
+      };
+
+      textarea.addEventListener("input", updateCount);
+      updateCount();
+    });
+  });
+</script>
+
+
+<!-- Esconder modal -->
+    <script>
+      document.addEventListener("turbo:load", function() {
+        // Função que fecha a modal: limpa o conteúdo do turbo frame "modal"
+        function hideModal() {
+          var modalFrame = document.getElementById("modal");
+          if (modalFrame) {
+            modalFrame.innerHTML = "";
+            // Remove o atributo "src" para que o Turbo possa recarregar o conteúdo em novas requisições
+            modalFrame.removeAttribute("src");
+          }
+        }
+
+        // Função para anexar os listeners de fechamento
+        function attachCloseListeners() {
+          // Seleciona todos os elementos que possuem o atributo data-action="click->turbo-modal#hideModal"
+          var closeButtons = document.querySelectorAll("[data-action='click->turbo-modal#hideModal']");
+          closeButtons.forEach(function(button) {
+            // Remove listeners antigos para evitar duplicidade
+            button.removeEventListener("click", hideModal);
+            button.addEventListener("click", function(e) {
+              e.preventDefault();
+              hideModal();
+            });
+          });
+        }
+
+        // Anexa os listeners de fechamento
+        attachCloseListeners();
+
+        // Fecha a modal ao pressionar a tecla ESC
+        document.addEventListener("keyup", function(e) {
+          if (e.key === "Escape") {
+            hideModal();
+          }
+        });
+
+        // Fecha a modal se o clique ocorrer no fundo da modal (elemento com data-action="click->turbo-modal#hideModal")
+        var modalFrame = document.getElementById("modal");
+        if (modalFrame) {
+          modalFrame.addEventListener("click", function(e) {
+            // Verifica se o elemento clicado possui o atributo específico
+            if (e.target.getAttribute("data-action") === "click->turbo-modal#hideModal") {
+              hideModal();
+            }
+          });
+          
+          // Sempre que o Turbo carregar conteúdo novo dentro do frame "modal", reanexa os listeners
+          modalFrame.addEventListener("turbo:frame-load", function() {
+            attachCloseListeners();
+          });
+        }
+      });
+    </script>
+
+<!-- Paginação -->
+
+<script>
+  function loadMoreWithButton() {
+    return {
+      page: 2,
+      loading: false,
+      finished: false,
+      async loadMore() {
+        this.loading = true;
+        const response = await fetch(`?page=${this.page}`, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        // Se a resposta for 204 (sem conteúdo), acabou!
+        if (response.status === 204) {
+          this.finished = true;
+          this.loading = false;
+          return;
+        }
+        // Verifica o header customizado e marca como última página, se aplicável.
+        const isLastPage = response.headers.get("X-Last-Page") === "true";
+        if (isLastPage) {
+          this.finished = true;
+        }
+        const html = await response.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+        const newItems = doc.body.children;
+        const container = document.getElementById("items-list");
+        Array.from(newItems).forEach((el, index) => {
+          el.classList.add("item-fade");
+          el.style.animationDelay = `${index * 50}ms`;
+          container.appendChild(el);
+        });
+        this.page++;
+        this.loading = false;
+      }
+    }
+  }
+</script>
+
+
+<!-- Botão voltar -->
+<script type="text/javascript" data-turbo-track="reload">
+  (function(){
+    const KEY = 'my_history';
+
+    function pushUrl() {
+      const href = window.location.pathname + window.location.search;
+      let hist = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+      if (hist[hist.length - 1] !== href) {
+        hist.push(href);
+        if (hist.length > 50) hist.shift();
+        sessionStorage.setItem(KEY, JSON.stringify(hist));
+      }
+    }
+
+    // montei o replaceState pra gravar também
+    const _replace = history.replaceState;
+    history.replaceState = function(state, title, url) {
+      _replace.apply(this, [state, title, url]);
+      pushUrl();
+    };
+
+    
+
+    function smartBack() {
+      const current = window.location.pathname + window.location.search;
+      let hist = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+
+      // Verifica se está voltando de um recurso gerado do roadmap
+      const roadmapContext = sessionStorage.getItem('roadmapContext');
+      if (roadmapContext && (current.includes('/summaries/') || current.includes('/exercise_lists/') || current.includes('/flashcards/') || current.includes('/memory_games/'))) {
+        try {
+          const context = JSON.parse(roadmapContext);
+          
+          // Verifica se a página anterior era realmente o roadmap
+          let prev;
+          let tempHist = [...hist]; // Cria uma cópia para não modificar o original
+          
+          // remove possível reload
+          if (tempHist.length && tempHist[tempHist.length - 1] === current) {
+            tempHist.pop();
+          }
+          
+          // pula entradas iguais até achar uma diferente
+          while (tempHist.length) {
+            prev = tempHist.pop();
+            if (prev !== current) break;
+          }
+          
+          // Só volta para o roadmap se a página anterior era realmente o roadmap
+          if (prev && prev.includes('/roadmaps/enem_90')) {
+            // Limpa o contexto do roadmap
+            sessionStorage.removeItem('roadmapContext');
+            // Redireciona para o roadmap com os parâmetros corretos
+            const roadmapUrl = `/roadmaps/enem_90?step_id=${context.stepId}&module_id=${context.moduleId}#module_${context.moduleId}`;
+            window.location.href = roadmapUrl;
+            return;
+          }
+        } catch (e) {
+          console.error('Erro ao processar contexto do roadmap:', e);
+          // Se houver erro, continua com o comportamento normal
+        }
+      }
+
+      // remove possível reload
+      if (hist.length && hist[hist.length - 1] === current) {
+        hist.pop();
+      }
+
+      // pula entradas iguais até achar uma diferente
+      let prev;
+      while (hist.length) {
+        prev = hist.pop();
+        if (prev !== current) break;
+      }
+      sessionStorage.setItem(KEY, JSON.stringify(hist));
+
+      if (prev) {
+        window.location.href = prev;
+      } else {
+        window.history.back();
+      }
+    }
+
+    // roda no carregamento normal *e* em cada visita Turbo
+    document.addEventListener('DOMContentLoaded', pushUrl);
+    document.addEventListener('turbo:load', pushUrl);
+
+    // expõe globalmente para o onclick
+    document.addEventListener('DOMContentLoaded', pushUrl);
+    document.addEventListener('turbo:load',       pushUrl);
+    window.smartBack = smartBack;
+  })();
+</script>

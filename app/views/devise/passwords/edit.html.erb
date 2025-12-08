@@ -1,0 +1,78 @@
+<main class="grid w-full grow grid-cols-1 place-items-center">
+  <div class="w-full max-w-[26rem] p-4 sm:px-5">
+    <div class="text-center">
+      <%= image_tag "logo-kapiva.svg", class: "mx-auto size-16", alt: "logo" %>
+      <div class="mt-4">
+        <h2 class="text-2xl font-semibold text-slate-600 dark:text-navy-100">
+          Alterar sua senha
+        </h2>
+        <p class="text-slate-400 text-sm dark:text-navy-300">
+          Preencha sua nova senha abaixo
+        </p>
+      </div>
+    </div>
+
+    <div class="card mt-5 rounded-lg p-5 lg:p-7">
+      <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, turbo: false }) do |f| %>
+      <%= f.hidden_field :reset_password_token %>
+
+        <% if @minimum_password_length %>
+          <div class="alert flex space-x-2 rounded-lg border border-error px-4 py-4 text-error">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                    clip-rule="evenodd">
+              </path>
+            </svg>
+            <p><em>(Mínimo <%= @minimum_password_length %> caracteres)</em></p>
+          </div>
+        <% end %>
+
+        <label class="block mt-3">
+          <span>Nova senha:</span>
+          <span class="relative mt-1.5 flex">
+            <%= f.password_field :password,
+                  autofocus: true,
+                  autocomplete: "password",
+                  class: "form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                  placeholder:"Mínimo 8 caracteres" %>
+            <span
+              class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-lock size-5 transition-colors duration-200"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </span>
+          </span>
+        </label>
+
+        <label class="block mt-3">
+          <span>Confirmar nova senha:</span>
+          <span class="relative mt-1.5 flex">
+            <%= f.password_field :password_confirmation,
+                  autofocus: true,
+                  autocomplete: "password",
+                  class: "form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                  placeholder:"Mínimo 8 caracteres" %>
+            <span
+              class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-lock size-5 transition-colors duration-200"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </span>
+          </span>
+        </label>
+
+        <%= f.submit "Alterar senha", class: "btn mt-5 w-full bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90" %>
+
+        <div class="mt-4 text-center text-xs+">
+          <p class="line-clamp-1">
+            <span>Lembrou da sua senha?</span>
+            <%= link_to new_user_session_path, class: "text-success transition-colors hover:text-success-focus dark:text-success-light dark:hover:text-success" do %>
+              Voltar.
+            <% end %>
+          </p>
+        </div>
+
+      <% end %>
+    </div>
+  </div>
+</main>
+

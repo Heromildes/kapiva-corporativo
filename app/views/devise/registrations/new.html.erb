@@ -1,0 +1,141 @@
+      <main class="grid w-full grow grid-cols-1 place-items-center">
+        <div class="w-full max-w-[26rem] p-4 sm:px-5">
+          <div class="text-center">
+            <%= image_tag "logo-kapiva.svg", alt: "logo", class: "mx-auto size-16" %>
+            <div class="mt-4">
+              <h2
+                class="text-2xl font-semibold text-slate-600 dark:text-navy-100"
+              >
+                Cadastre-se
+              </h2>
+              <p class="text-slate-400 dark:text-navy-300">
+                Crie sua conta
+              </p>
+            </div>
+          </div>
+
+          <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+            <%= render "devise/shared/error_messages", resource: resource %>
+            <label class="relative flex">
+              <%= f.text_field :name, autofocus: true, autocomplete: "name", class:"form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                placeholder:"Nome" %>
+              <span
+                class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+
+              </span>
+            </label>
+
+            <label class="relative mt-4 flex">
+              <%= f.text_field :phone, autofocus: true, autocomplete: "phone", class:"form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                placeholder:"Telefone" %>
+              <span
+                class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                </svg>
+
+              </span>
+            </label>
+
+            <label class="relative mt-4 flex">
+              <%= f.email_field :email, autofocus: true, autocomplete: "email", class:"form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                placeholder:"Email" %>
+              <span
+                class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="size-5 transition-colors duration-200"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
+                </svg>
+              </span>
+            </label>
+
+
+            <label class="relative mt-4 flex">
+              <%= f.password_field :password, autofocus: true, autocomplete: "password", class:"form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                placeholder:"Senha" %>
+              <span
+                class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="size-5 transition-colors duration-200"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  />
+                </svg>
+              </span>
+            </label>
+            <label class="relative mt-4 flex">
+              <%= f.password_field :password_confirmation, autofocus: true, autocomplete: "new-password", class:"form-input peer w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 pl-9 placeholder:text-slate-400/70 hover:z-10 hover:border-slate-400 focus:z-10 focus:border-success dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-success",
+                placeholder:"Confirmação de senha" %>
+              <span
+                class="pointer-events-none absolute flex h-full w-10 items-center justify-center text-slate-400 peer-focus:text-success dark:text-navy-300 dark:peer-focus:text-success"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="size-5 transition-colors duration-200"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  />
+                </svg>
+              </span>
+            </label>
+            <div class="mt-4 flex items-center space-x-2">
+              <input
+                class="form-checkbox is-basic size-5 rounded border-slate-400/70 checked:border-success checked:bg-success hover:border-success focus:border-success dark:border-navy-400 dark:checked:border-success dark:checked:bg-success dark:hover:border-success dark:focus:border-success"
+                type="checkbox"
+              />
+              <p class="line-clamp-1">
+                Eu concordo com os
+                <a
+                  href="#"
+                  class="text-slate-400 hover:underline dark:text-navy-300"
+                >
+                  termos de uso.
+                </a>
+              </p>
+            </div>
+            <%= f.submit "Cadastre-se", class: "btn mt-5 w-full bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90" %>
+            <div class="mt-4 text-center text-xs+">
+              <p class="line-clamp-1">
+                <span>Já possui uma conta? </span>
+                <%= link_to new_user_session_path, class: "text-success transition-colors hover:text-success-focus dark:text-success-light dark:hover:text-success" do %>
+                  Fazer login
+                <% end %>
+              </p>
+            </div>
+            
+          <% end %>
+          </div>
+        </div>
+      </main>
