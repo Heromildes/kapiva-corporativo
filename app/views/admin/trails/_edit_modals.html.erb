@@ -1,0 +1,224 @@
+<!-- Modal para Criar/Editar Passo -->
+<template x-teleport="#x-teleport-target">
+  <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+       x-show="showStepModal"
+       @keydown.window.escape="closeStepModal()">
+    <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300" 
+         @click="closeStepModal()" x-show="showStepModal"></div>
+    <div class="relative w-full max-w-lg origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700" 
+         x-show="showStepModal">
+      <div class="flex justify-between rounded-t-lg bg-slate-200 px-4 py-3 dark:bg-navy-800 sm:px-5">
+        <h3 class="text-base font-medium text-slate-700 dark:text-navy-100" 
+            x-text="editingStep.id ? 'Editar Passo' : 'Criar Novo Passo'"></h3>
+        <button @click="closeStepModal()" 
+                class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-slate-300/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="px-4 py-4 sm:px-5">
+        <form @submit.prevent="saveStep">
+          <div class="space-y-4">
+            <label class="block">
+              <span class="font-medium">Nome do Passo</span>
+              <input type="text" x-model="editingStep.name" 
+                     class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900 dark:hover:bg-navy-800" 
+                     placeholder="Ex: Fundamentos" required>
+            </label>
+            <label class="block">
+              <span class="font-medium">Descrição</span>
+              <textarea x-model="editingStep.description" rows="3" 
+                        class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900 dark:hover:bg-navy-800" 
+                        placeholder="Descreva o conteúdo deste passo..."></textarea>
+            </label>
+            <label class="block">
+              <span class="font-medium">Cor</span>
+              <select x-model="editingStep.color" 
+                      class="form-select mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900">
+                <option value="success">🟢 Verde</option>
+                <option value="primary">🔵 Azul</option>
+                <option value="secondary">🟣 Roxo</option>
+                <option value="warning">🟡 Amarelo</option>
+              </select>
+            </label>
+            <div class="space-x-2 text-right">
+              <button type="button" @click="closeStepModal()" 
+                      class="btn min-w-[7rem] rounded-full border border-slate-300 font-medium text-slate-800 hover:bg-slate-150 dark:border-navy-600 dark:text-navy-100">
+                Cancelar
+              </button>
+              <button type="submit" 
+                      class="btn min-w-[7rem] rounded-full bg-success font-medium text-white hover:bg-success-focus" 
+                      :disabled="stepLoading">
+                <span :class="{'opacity-0': stepLoading}">Salvar</span>
+                <span x-show="stepLoading" class="absolute inset-0 flex items-center justify-center">Salvando...</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Modal para Criar/Editar Módulo -->
+<template x-teleport="#x-teleport-target">
+  <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+       x-show="showModuleModal"
+       @keydown.window.escape="closeModuleModal()">
+    <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300" 
+         @click="closeModuleModal()" x-show="showModuleModal"></div>
+    <div class="relative w-full max-w-lg origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700" 
+         x-show="showModuleModal">
+      <div class="flex justify-between rounded-t-lg bg-slate-200 px-4 py-3 dark:bg-navy-800 sm:px-5">
+        <h3 class="text-base font-medium text-slate-700 dark:text-navy-100" 
+            x-text="editingModule.id ? 'Editar Módulo' : 'Criar Novo Módulo'"></h3>
+        <button @click="closeModuleModal()" 
+                class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-slate-300/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="px-4 py-4 sm:px-5">
+        <form @submit.prevent="saveModule">
+          <div class="space-y-4">
+            <label class="block">
+              <span class="font-medium">Título do Módulo</span>
+              <input type="text" x-model="editingModule.title" 
+                     class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900 dark:hover:bg-navy-800" 
+                     placeholder="Ex: Introdução" required>
+            </label>
+            <div class="space-x-2 text-right">
+              <button type="button" @click="closeModuleModal()" 
+                      class="btn min-w-[7rem] rounded-full border border-slate-300 font-medium text-slate-800 hover:bg-slate-150 dark:border-navy-600 dark:text-navy-100">
+                Cancelar
+              </button>
+              <button type="submit" 
+                      class="btn min-w-[7rem] rounded-full bg-success font-medium text-white hover:bg-success-focus" 
+                      :disabled="moduleLoading">
+                <span :class="{'opacity-0': moduleLoading}">Salvar</span>
+                <span x-show="moduleLoading" class="absolute inset-0 flex items-center justify-center">Salvando...</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Modal para Criar/Editar Tópico -->
+<template x-teleport="#x-teleport-target">
+  <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+       x-show="showTopicModal"
+       @keydown.window.escape="closeTopicModal()">
+    <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300" 
+         @click="closeTopicModal()" x-show="showTopicModal"></div>
+    <div class="relative w-full max-w-lg origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700" 
+         x-show="showTopicModal">
+      <div class="flex justify-between rounded-t-lg bg-slate-200 px-4 py-3 dark:bg-navy-800 sm:px-5">
+        <h3 class="text-base font-medium text-slate-700 dark:text-navy-100" 
+            x-text="editingTopic.id ? 'Editar Tópico' : 'Criar Novo Tópico'"></h3>
+        <button @click="closeTopicModal()" 
+                class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-slate-300/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="px-4 py-4 sm:px-5">
+        <form @submit.prevent="saveTopic">
+          <div class="space-y-4">
+            <label class="block">
+              <span class="font-medium">Categoria</span>
+              <select x-model="editingTopic.category" 
+                      class="form-select mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900">
+                <option value="explanation">📝 Explicação</option>
+                <option value="exercise">📄 Exercício</option>
+                <option value="link">🔗 Link</option>
+                <option value="pdf">📎 PDF</option>
+                <option value="video">🎥 Vídeo do Youtube</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="font-medium">Título</span>
+              <input type="text" x-model="editingTopic.title" 
+                     class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900 dark:hover:bg-navy-800" 
+                     placeholder="Ex: Conceitos básicos" required>
+            </label>
+            <label class="block" x-show="['link', 'video'].includes(editingTopic.category)">
+              <span class="font-medium">Link</span>
+              <input type="url" x-model="editingTopic.link" 
+                     @blur="if (editingTopic.link && !editingTopic.link.match(/^https?:\/\//)) { editingTopic.link = 'https://' + editingTopic.link; }"
+                     class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900 dark:hover:bg-navy-800" 
+                     placeholder="exemplo.com ou https://exemplo.com">
+            </label>
+            <label class="block" x-show="editingTopic.category === 'pdf'">
+              <span class="font-medium">Arquivo PDF (máximo 200 MB)</span>
+              <input type="file" accept="application/pdf" x-ref="pdfFile" 
+                     @change="if ($event.target.files[0] && $event.target.files[0].size > 200 * 1024 * 1024) { alert('O arquivo PDF deve ter no máximo 200 MB'); $event.target.value = ''; }"
+                     class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900 dark:hover:bg-navy-800">
+            </label>
+            <label class="block">
+              <span class="font-medium">Pontos</span>
+              <input type="number" x-model.number="editingTopic.points" min="0" 
+                     class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 hover:bg-slate-200 focus:ring dark:bg-navy-900 dark:hover:bg-navy-800" 
+                     placeholder="0">
+            </label>
+            <div class="space-x-2 text-right">
+              <button type="button" @click="closeTopicModal()" 
+                      class="btn min-w-[7rem] rounded-full border border-slate-300 font-medium text-slate-800 hover:bg-slate-150 dark:border-navy-600 dark:text-navy-100">
+                Cancelar
+              </button>
+              <button type="submit" 
+                      class="btn min-w-[7rem] relative rounded-full bg-success font-medium text-white hover:bg-success-focus" 
+                      :disabled="topicLoading">
+                <span :class="{'opacity-0': topicLoading, 'transition-opacity duration-300': true}">Salvar</span>
+                <span x-show="topicLoading" x-cloak class="absolute inset-0 flex items-center justify-center">Salvando...</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Modal de Confirmação de Exclusão -->
+<template x-teleport="#x-teleport-target">
+  <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+       x-show="showDeleteModal"
+       @keydown.window.escape="closeDeleteModal()">
+    <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300" 
+         @click="closeDeleteModal()" x-show="showDeleteModal"></div>
+    <div class="relative w-full max-w-sm origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700" 
+         x-show="showDeleteModal">
+      <div class="flex justify-between rounded-t-lg bg-error/10 px-4 py-3 dark:bg-error/20">
+        <h3 class="text-base font-medium text-error dark:text-error-light">Confirmar Exclusão</h3>
+        <button @click="closeDeleteModal()" 
+                class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-error/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="px-4 py-4 sm:px-5">
+        <p class="text-slate-600 dark:text-navy-300 mb-4">Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.</p>
+        <div class="space-x-2 text-right">
+          <button type="button" @click="closeDeleteModal()" 
+                  class="btn min-w-[7rem] rounded-full border border-slate-300 font-medium text-slate-800 hover:bg-slate-150 dark:border-navy-600 dark:text-navy-100">
+            Cancelar
+          </button>
+          <button @click="confirmDelete()" 
+                  class="btn min-w-[7rem] rounded-full bg-error font-medium text-white hover:bg-error-focus" 
+                  :disabled="deleteLoading">
+            <span :class="{'opacity-0': deleteLoading}">Excluir</span>
+            <span x-show="deleteLoading" class="absolute inset-0 flex items-center justify-center">Excluindo...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+

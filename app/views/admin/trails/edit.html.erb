@@ -1,0 +1,753 @@
+<% content_for :title, "Editar #{@trail.title}" %>
+
+<main style="min-height: 100vh; width: 100%; padding: 2rem var(--margin-x);" class="bg-slate-50 dark:bg-navy-900" 
+      x-data="trailEditor('<%= @trail.id %>')" x-init="init()">
+  
+  <div style="margin: 0 auto; width: 100%; max-width: 72rem; display: flex; flex-direction: column; gap: 2.5rem; margin-top: 4rem;">
+
+    <!-- Hero com informações editáveis -->
+    <section style="position: relative; overflow: hidden; border-radius: 1.5rem; backdrop-filter: blur(20px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);" class="bg-white/60 dark:bg-navy-800/60 border border-slate-150 dark:border-navy-700">
+      <div style="position: absolute; top: -5rem; right: -5rem; height: 14rem; width: 14rem; border-radius: 50%; background: linear-gradient(to bottom right, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.2)); filter: blur(2rem);" class="dark:opacity-20"></div>
+      <div style="position: absolute; bottom: -6rem; left: -6rem; height: 16rem; width: 16rem; border-radius: 50%; background: linear-gradient(to bottom right, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)); filter: blur(2rem);" class="dark:opacity-20"></div>
+      
+      <div style="position: relative; padding: 2.5rem 1.5rem; padding-left: 2.5rem; padding-right: 2.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <%= link_to admin_trails_path, class: "inline-flex size-10 items-center justify-center rounded-xl bg-slate-150 text-slate-600 transition-colors hover:bg-slate-200 dark:bg-navy-700 dark:text-navy-200 dark:hover:bg-navy-600", data: { turbo: false } do %>
+              <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <% end %>
+            <span style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; color: #64748b;" class="dark:text-navy-300">EDITAR TRILHA</span>
+          </div>
+          
+          <div x-show="!editingBasic" style="display: flex; gap: 0.5rem;">
+            <button @click="editBasicInfo()" class="btn h-9 px-4 bg-info text-white hover:bg-info-focus text-sm font-medium rounded-lg">
+              <svg class="size-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+              Editar Info
+            </button>
+          </div>
+        </div>
+        
+        <!-- Modo de visualização -->
+        <div x-show="!editingBasic">
+          <h1 style="margin-top: 1rem; font-size: 1.875rem; font-weight: 800; letter-spacing: -0.025em; color: #2DCDAA;" class="dark:text-success-light" x-text="trail.title"></h1>
+          <p class="mt-3 max-w-3xl text-slate-600 font-medium dark:text-navy-200" x-text="trail.description || 'Sem descrição'"></p>
+        </div>
+        
+        <!-- Modo de edição -->
+        <div x-show="editingBasic" style="margin-top: 1rem;">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-navy-200 mb-2">Título</label>
+              <input type="text" x-model="trail.title" class="form-input w-full rounded-lg bg-white dark:bg-navy-900 px-4 py-2 text-base">
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-navy-200 mb-2">Descrição</label>
+              <textarea x-model="trail.description" rows="2" class="form-input w-full rounded-lg bg-white dark:bg-navy-900 px-4 py-2 text-base"></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-navy-200 mb-2">Compartilhar com colaboradores e grupos</label>
+              <select
+                x-init="shareSelect = new Tom($el, {
+                    plugins: ['remove_button'],
+                    create: false,
+                    sortField: {field: '$order', direction: 'asc'},
+                    options: [
+                        <% current_user.owned_employee_groups.each do |group| %>
+                            {value: 'employee_group_<%= group.id %>', text: 'Grupo - <%= group.name %>', $order: 1},
+                        <% end %>
+                        <% User.where(user_type: :employee).each do |employee| %>
+                            {value: 'employee_<%= employee.id %>', text: 'Colaborador - <%= employee.name || employee.email %>', $order: 2},
+                        <% end %>
+                    ],
+                    items: [
+                        <% @trail.employee_groups.each do |group| %>
+                            'employee_group_<%= group.id %>',
+                        <% end %>
+                        <% @trail.employees.each do |employee| %>
+                            'employee_<%= employee.id %>',
+                        <% end %>
+                    ]
+                })"
+                multiple
+                class="w-full text-sm"
+              >
+              </select>
+            </div>
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+              <button @click="cancelBasicEdit()" class="btn h-9 px-4 bg-slate-200 dark:bg-navy-700 text-slate-700 dark:text-navy-100 hover:bg-slate-300 dark:hover:bg-navy-600 text-sm font-medium rounded-lg">
+                Cancelar
+              </button>
+              <button @click="saveBasicInfo()" class="btn h-9 px-4 bg-success text-white hover:bg-success-focus text-sm font-medium rounded-lg">
+                <svg class="size-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Salvar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Overview (sempre visível) -->
+        <div style="margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; padding: 1rem; border-radius: 0.75rem;" class="bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700">
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.875rem; color: #475569; margin-bottom: 0.5rem;" class="dark:text-navy-200">
+              <span class="dark:text-navy-100">Estatísticas</span>
+            </div>
+            <div style="width: 100%; background: #cbd5e1; border-radius: 9999px; height: 0.5rem;" class="dark:bg-navy-700">
+              <div style="background: #2DCDAA; height: 0.5rem; border-radius: 9999px; transition: all 0.5s; width: 100%" class="dark:bg-success-light"></div>
+            </div>
+          </div>
+          <div style="text-align: right; font-size: 0.875rem; color: #64748b;" class="dark:text-navy-300">
+            <div style="font-weight: 500; font-weight: 600;" class="dark:text-navy-100">
+              <span x-text="countTotalTopics()"></span> tópicos
+            </div>
+            <div style="font-size: 0.75rem; font-weight: 600;" class="dark:text-navy-300">
+              <span x-text="trail.steps.length"></span> passos
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Botão para adicionar novo passo -->
+    <section>
+      <button @click="editingStep = {name: '', description: '', color: 'success', modules: []}; showStepModal = true;" 
+              type="button"
+              style="width: 100%; height: 3.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: linear-gradient(to right, #2DCDAA, #25b396); color: white; font-weight: 600; border-radius: 0.75rem; border: none; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);"
+              onmouseover="this.style.boxShadow='0 10px 15px -3px rgba(45, 205, 170, 0.5)'; this.style.transform='translateY(-2px)';"
+              onmouseout="this.style.boxShadow='0 4px 6px -1px rgba(0, 0, 0, 0.1)'; this.style.transform='translateY(0)';">
+        <svg style="width: 1.5rem; height: 1.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="font-medium">Criar Novo Passo</span>
+      </button>
+    </section>
+
+    <!-- Steps (modo de edição visual) -->
+    <section style="display: flex; flex-direction: column; gap: 2rem;">
+      <template x-for="(step, stepIndex) in trail.steps" :key="step.id">
+        <div style="border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);" class="border border-slate-200 dark:border-navy-600 bg-white dark:bg-navy-800">
+          <!-- Step header -->
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; padding: 1.5rem 1.25rem; position: relative;" class="dark:border-navy-700">
+            <div style="display: flex; align-items: start; justify-content: space-between;">
+              <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                  <div :style="'display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 9999px; padding: 0.25rem 0.75rem; font-size: 0.75rem; font-weight: 600; border: 1px solid; ' + getStepBadgeStyle(step.color)">
+                    Passo <span x-text="stepIndex + 1"></span>
+                  </div>
+                </div>
+                
+                <h2 class="text-xl font-bold text-slate-900 dark:text-navy-100" x-text="step.name"></h2>
+                <p class="text-sm text-slate-600 mt-1 font-medium dark:text-navy-300" x-text="step.description"></p>
+              </div>
+              
+              <!-- Botões de ação do passo -->
+              <div style="display: flex; gap: 0.5rem;">
+                <button @click="editStep(step)" type="button" 
+                        style="width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; background-color: #3b82f6; color: white; border: none; cursor: pointer; transition: all 0.2s;"
+                        onmouseover="this.style.backgroundColor='#2563eb';"
+                        onmouseout="this.style.backgroundColor='#3b82f6';">
+                  <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button @click="confirmDeleteStep(step)" type="button"
+                        style="width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; background-color: #ef4444; color: white; border: none; cursor: pointer; transition: all 0.2s;"
+                        onmouseover="this.style.backgroundColor='#dc2626';"
+                        onmouseout="this.style.backgroundColor='#ef4444';">
+                  <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modules list -->
+          <div class="grid grid-cols-1 gap-4 p-6">
+            <!-- Botão para adicionar módulo -->
+            <button @click="showCreateModuleModal(step)" 
+                    class="btn h-12 bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-navy-100 hover:bg-slate-200 dark:hover:bg-navy-700 rounded-lg font-medium border-2 border-dashed border-slate-300 dark:border-navy-600">
+              <svg class="size-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Adicionar Módulo
+            </button>
+
+            <template x-for="(module, moduleIndex) in step.modules" :key="module.id">
+              <div style="border-radius: 0.75rem;" class="border border-slate-150 bg-slate-50 dark:border-navy-700 dark:bg-navy-900">
+                <!-- Module header -->
+                <div style="display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 0.75rem; padding: 1rem;">
+                  <div style="display: flex; min-width: 0; align-items: center; gap: 0.75rem; flex: 1;">
+                    <div :style="'display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.5rem; ' + getModuleNumberStyle(step.color)" class="dark:opacity-70">
+                      <span style="font-size: 0.75rem; font-weight: 700;" x-text="moduleIndex + 1"></span>
+                    </div>
+                    <div style="min-width: 0; flex: 1;">
+                      <p class="truncate text-base font-semibold text-slate-800 dark:text-navy-100" x-text="module.title"></p>
+                      <p class="truncate text-xs text-slate-500 font-medium dark:text-navy-400">
+                        <span x-text="(module.topics || []).length"></span> tópicos
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div style="display: flex; gap: 0.5rem;">
+                    <button @click="showCreateTopicModal(step, module)" type="button"
+                            class="btn h-9 px-4 bg-success text-white hover:bg-success-focus text-sm font-medium rounded-lg"
+                            style="height: 2rem; padding: 0 0.75rem; display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 500; border: none; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s;">
+                      <svg style="width: 0.875rem; height: 0.875rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                      </svg>
+                      <span>Adicionar Tópico</span>
+                    </button>
+                    <button @click="editModule(step, module)" type="button"
+                            style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; background-color: #3b82f6; color: white; border: none; cursor: pointer; transition: all 0.2s;"
+                            onmouseover="this.style.backgroundColor='#2563eb';"
+                            onmouseout="this.style.backgroundColor='#3b82f6';">
+                      <svg style="width: 0.875rem; height: 0.875rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                      </svg>
+                    </button>
+                    <button @click="confirmDeleteModule(step, module)" type="button"
+                            style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; background-color: #ef4444; color: white; border: none; cursor: pointer; transition: all 0.2s;"
+                            onmouseover="this.style.backgroundColor='#dc2626';"
+                            onmouseout="this.style.backgroundColor='#ef4444';">
+                      <svg style="width: 0.875rem; height: 0.875rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Topics -->
+                <div x-show="(module.topics || []).length > 0" style="border-top: 1px solid #f1f5f9; padding: 1rem;" class="dark:border-navy-700">
+                  <ul style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <template x-for="(topic, topicIndex) in (module.topics || [])" :key="topic.id">
+                      <li class="topic-card">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.75rem;">
+                          <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0;">
+                            <div style="width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                              <span x-html="getTopicIcon(topic.category, step.color)"></span>
+                            </div>
+                            <span class="topic-title" 
+                                  style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; font-weight: 600;" 
+                                  x-text="topic.title"></span>
+                          </div>
+                          <div style="display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0;">
+                            <span style="font-size: 0.875rem; font-weight: 600; color: #16a34a; white-space: nowrap;" class="dark:text-success-light">+<span x-text="topic.points || 0"></span> pts</span>
+                            <button @click="editTopic(step, module, topic)" type="button"
+                                    style="width: 1.75rem; height: 1.75rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; background-color: #3b82f6; color: white; border: none; cursor: pointer; transition: all 0.2s;"
+                                    onmouseover="this.style.backgroundColor='#2563eb';"
+                                    onmouseout="this.style.backgroundColor='#3b82f6';">
+                              <svg style="width: 0.75rem; height: 0.75rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                              </svg>
+                            </button>
+                            <button @click="confirmDeleteTopic(step, module, topic)" type="button"
+                                    style="width: 1.75rem; height: 1.75rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; background-color: #ef4444; color: white; border: none; cursor: pointer; transition: all 0.2s;"
+                                    onmouseover="this.style.backgroundColor='#dc2626';"
+                                    onmouseout="this.style.backgroundColor='#ef4444';">
+                              <svg style="width: 0.75rem; height: 0.75rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      </li>
+                    </template>
+                  </ul>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- Botões de ação fixos -->
+    <div class="flex justify-center gap-4 pb-8">
+      <%= link_to admin_trails_path, class: "btn h-12 px-8 bg-slate-200 dark:bg-navy-700 text-slate-700 dark:text-navy-100 hover:bg-slate-300 dark:hover:bg-navy-600 font-semibold rounded-xl", data: { turbo: false } do %>
+        <svg class="size-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Voltar para Trilhas
+      <% end %>
+      
+      <%= link_to admin_trail_path(@trail), class: "btn h-12 px-8 bg-success text-white hover:bg-success-focus font-semibold rounded-xl", data: { turbo: false } do %>
+        <svg class="size-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        </svg>
+        Visualizar Trilha
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <%= render partial: 'admin/trails/edit_modals' %>
+</main>
+
+<script>
+function trailEditor(id) {
+  return {
+    id: id,
+    trail: {
+      title: '<%= j @trail.title %>',
+      description: '<%= j @trail.description %>',
+      steps: <%= raw @trail.steps.to_json %>
+    },
+    
+    // UI State
+    editingBasic: false,
+    showStepModal: false,
+    showModuleModal: false,
+    showTopicModal: false,
+    showDeleteModal: false,
+    
+    // Loading states
+    stepLoading: false,
+    moduleLoading: false,
+    topicLoading: false,
+    deleteLoading: false,
+    
+    // Editing items
+    editingStep: {},
+    editingModule: {},
+    editingTopic: {},
+    currentStep: null,
+    currentModule: null,
+    
+    // Delete confirmation
+    deleteType: '',
+    deleteItem: null,
+    
+    // Tom Select instance for sharing
+    shareSelect: null,
+    
+    init() {
+      // Already loaded from server
+    },
+    
+    async loadTrail() {
+      try {
+        const response = await fetch(`/admin/trails/${this.id}.json`);
+        if (response.ok) {
+          const data = await response.json();
+          this.trail.title = data.title;
+          this.trail.description = data.description;
+          this.trail.steps = data.steps || [];
+        }
+      } catch (error) {
+        console.error('Error loading trail:', error);
+        this.showNotification('Erro ao carregar trilha', 'error');
+      }
+    },
+    
+    // Basic info editing
+    editBasicInfo() {
+      this.editingBasic = true;
+    },
+    
+    cancelBasicEdit() {
+      this.editingBasic = false;
+      this.loadTrail();
+    },
+    
+    async saveBasicInfo() {
+      try {
+        const shareTargets = this.shareSelect ? this.shareSelect.getValue() : [];
+        
+        const formData = new FormData();
+        formData.append('trail[title]', this.trail.title);
+        formData.append('trail[description]', this.trail.description);
+        shareTargets.forEach(target => formData.append('share_targets[]', target));
+        formData.append('trail[steps]', JSON.stringify(this.trail.steps));
+        
+        const response = await fetch(`/admin/trails/${this.id}`, {
+          method: 'PATCH',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Accept': 'application/json'
+          },
+          body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success || response.ok) {
+          await this.loadTrail();
+          this.editingBasic = false;
+          this.showNotification('Informações atualizadas com sucesso!', 'success');
+        } else {
+          throw new Error(data.errors?.join(', ') || 'Failed to update');
+        }
+      } catch (error) {
+        console.error('Error updating basic info:', error);
+        this.showNotification('Erro ao atualizar informações', 'error');
+      }
+    },
+    
+    // Step operations
+    editStep(step) {
+      this.editingStep = JSON.parse(JSON.stringify(step));
+      this.showStepModal = true;
+    },
+    
+    closeStepModal() {
+      this.showStepModal = false;
+      this.editingStep = {};
+    },
+    
+    async saveStep() {
+      this.stepLoading = true;
+      
+      try {
+        const url = this.editingStep.id 
+          ? `/admin/trails/${this.id}/steps/${this.editingStep.id}`
+          : `/admin/trails/${this.id}/create_step`;
+        
+        const method = this.editingStep.id ? 'PATCH' : 'POST';
+        
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: this.editingStep.name,
+            description: this.editingStep.description,
+            color: this.editingStep.color
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          await this.loadTrail();
+          this.closeStepModal();
+          this.showNotification(this.editingStep.id ? 'Passo atualizado!' : 'Passo criado!', 'success');
+        } else {
+          throw new Error(data.error || 'Failed to save step');
+        }
+      } catch (error) {
+        console.error('Error saving step:', error);
+        this.showNotification('Erro ao salvar passo', 'error');
+      } finally {
+        this.stepLoading = false;
+      }
+    },
+    
+    confirmDeleteStep(step) {
+      this.deleteType = 'step';
+      this.deleteItem = step;
+      this.showDeleteModal = true;
+    },
+    
+    // Module operations
+    showCreateModuleModal(step) {
+      this.currentStep = step;
+      this.editingModule = {
+        title: '',
+        topics: []
+      };
+      this.showModuleModal = true;
+    },
+    
+    editModule(step, module) {
+      this.currentStep = step;
+      this.editingModule = JSON.parse(JSON.stringify(module));
+      this.showModuleModal = true;
+    },
+    
+    closeModuleModal() {
+      this.showModuleModal = false;
+      this.editingModule = {};
+      this.currentStep = null;
+    },
+    
+    async saveModule() {
+      this.moduleLoading = true;
+      
+      try {
+        const url = this.editingModule.id 
+          ? `/admin/trails/${this.id}/steps/${this.currentStep.id}/modules/${this.editingModule.id}`
+          : `/admin/trails/${this.id}/steps/${this.currentStep.id}/modules`;
+        
+        const method = this.editingModule.id ? 'PATCH' : 'POST';
+        
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: this.editingModule.title
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          await this.loadTrail();
+          this.closeModuleModal();
+          this.showNotification(this.editingModule.id ? 'Módulo atualizado!' : 'Módulo criado!', 'success');
+        } else {
+          throw new Error(data.error || 'Failed to save module');
+        }
+      } catch (error) {
+        console.error('Error saving module:', error);
+        this.showNotification('Erro ao salvar módulo', 'error');
+      } finally {
+        this.moduleLoading = false;
+      }
+    },
+    
+    confirmDeleteModule(step, module) {
+      this.deleteType = 'module';
+      this.deleteItem = { step, module };
+      this.showDeleteModal = true;
+    },
+    
+    // Topic operations
+    showCreateTopicModal(step, module) {
+      this.currentStep = step;
+      this.currentModule = module;
+      this.editingTopic = {
+        title: '',
+        category: 'explanation',
+        points: 0,
+        link: ''
+      };
+      this.showTopicModal = true;
+    },
+    
+    editTopic(step, module, topic) {
+      this.currentStep = step;
+      this.currentModule = module;
+      this.editingTopic = JSON.parse(JSON.stringify(topic));
+      this.showTopicModal = true;
+    },
+    
+    closeTopicModal() {
+      this.showTopicModal = false;
+      this.editingTopic = {};
+      this.currentStep = null;
+      this.currentModule = null;
+    },
+    
+    async saveTopic() {
+      this.topicLoading = true;
+      
+      try {
+        const url = this.editingTopic.id 
+          ? `/admin/trails/${this.id}/steps/${this.currentStep.id}/modules/${this.currentModule.id}/topics/${this.editingTopic.id}`
+          : `/admin/trails/${this.id}/steps/${this.currentStep.id}/modules/${this.currentModule.id}/topics`;
+        
+        const method = this.editingTopic.id ? 'PATCH' : 'POST';
+        
+        const formData = new FormData();
+        formData.append('title', this.editingTopic.title);
+        formData.append('category', this.editingTopic.category);
+        formData.append('points', this.editingTopic.points || 0);
+        if (this.editingTopic.link) {
+          // Adiciona https:// automaticamente se não tiver protocolo
+          let link = this.editingTopic.link.trim();
+          if (link && !link.match(/^https?:\/\//)) {
+            link = 'https://' + link;
+          }
+          formData.append('link', link);
+        }
+        
+        // Handle PDF upload
+        if (this.editingTopic.category === 'pdf' && this.$refs.pdfFile && this.$refs.pdfFile.files[0]) {
+          formData.append('pdf', this.$refs.pdfFile.files[0]);
+        }
+        
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+          },
+          body: formData
+        });
+        
+        let data;
+        try {
+          data = await response.json();
+        } catch (jsonError) {
+          alert('Erro ao processar resposta do servidor');
+          return;
+        }
+        
+        if (!response.ok || !data.success) {
+          const errorMessage = data.error || 'Erro ao salvar tópico';
+          alert(errorMessage);
+          return;
+        }
+        
+        await this.loadTrail();
+        this.closeTopicModal();
+        this.showNotification(this.editingTopic.id ? 'Tópico atualizado!' : 'Tópico criado!', 'success');
+      } catch (error) {
+        console.error('Error saving topic:', error);
+        let errorMessage = 'Erro ao salvar tópico';
+        if (error.message) {
+          errorMessage = error.message;
+        }
+        alert(errorMessage);
+      } finally {
+        this.topicLoading = false;
+      }
+    },
+    
+    confirmDeleteTopic(step, module, topic) {
+      this.deleteType = 'topic';
+      this.deleteItem = { step, module, topic };
+      this.showDeleteModal = true;
+    },
+    
+    // Delete confirmation
+    closeDeleteModal() {
+      this.showDeleteModal = false;
+      this.deleteType = '';
+      this.deleteItem = null;
+    },
+    
+    async confirmDelete() {
+      this.deleteLoading = true;
+      
+      try {
+        let url = '';
+        
+        switch (this.deleteType) {
+          case 'step':
+            url = `/admin/trails/${this.id}/steps/${this.deleteItem.id}`;
+            break;
+          case 'module':
+            url = `/admin/trails/${this.id}/steps/${this.deleteItem.step.id}/modules/${this.deleteItem.module.id}`;
+            break;
+          case 'topic':
+            url = `/admin/trails/${this.id}/steps/${this.deleteItem.step.id}/modules/${this.deleteItem.module.id}/topics/${this.deleteItem.topic.id}`;
+            break;
+        }
+        
+        const response = await fetch(url, {
+          method: 'DELETE',
+          headers: {
+            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+            'Content-Type': 'application/json',
+          }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          await this.loadTrail();
+          this.closeDeleteModal();
+          this.showNotification('Item excluído com sucesso!', 'success');
+        } else {
+          throw new Error(data.error || 'Failed to delete');
+        }
+      } catch (error) {
+        console.error('Error deleting:', error);
+        this.showNotification('Erro ao excluir item', 'error');
+      } finally {
+        this.deleteLoading = false;
+      }
+    },
+    
+    // Helper methods
+    countTotalTopics() {
+      let count = 0;
+      this.trail.steps.forEach(step => {
+        (step.modules || []).forEach(module => {
+          count += (module.topics || []).length;
+        });
+      });
+      return count;
+    },
+    
+    getStepBadgeStyle(color) {
+      const colors = {
+        primary: 'background: rgba(59, 130, 246, 0.2); color: #3b82f6; border-color: rgba(59, 130, 246, 0.3);',
+        success: 'background: rgba(34, 197, 94, 0.2); color: #22c55e; border-color: rgba(34, 197, 94, 0.3);',
+        secondary: 'background: rgba(240, 0, 185, 0.2); color: #f000b9; border-color: rgba(240, 0, 185, 0.3);',
+        warning: 'background: rgba(245, 158, 11, 0.2); color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);'
+      };
+      return colors[color] || colors.primary;
+    },
+    
+    getModuleNumberStyle(color) {
+      const colors = {
+        primary: 'background: rgba(59, 130, 246, 0.2); color: #3b82f6;',
+        success: 'background: rgba(34, 197, 94, 0.2); color: #22c55e;',
+        secondary: 'background: rgba(240, 0, 185, 0.2); color: #f000b9;',
+        warning: 'background: rgba(245, 158, 11, 0.2); color: #f59e0b;'
+      };
+      return colors[color] || colors.primary;
+    },
+    
+    getTopicIcon(category, stepColor) {
+      const color = this.getIconColor(stepColor);
+      const icons = {
+        explanation: `<svg xmlns="http://www.w3.org/2000/svg" style="width:1.2rem;height:1.2rem;color:${color}" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" /></svg>`,
+        exercise: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" style="width:1.2rem;height:1.2rem;color:${color}" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" /></svg>`,
+        link: `<svg xmlns="http://www.w3.org/2000/svg" style="width:1.2rem;height:1.2rem;color:${color}" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" /></svg>`,
+        pdf: `<svg xmlns="http://www.w3.org/2000/svg" style="width:1.2rem;height:1.2rem;color:${color}" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" /></svg>`,
+        video: `<svg xmlns="http://www.w3.org/2000/svg" style="width:1.2rem;height:1.2rem;color:${color}" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 0 1 0 .656l-5.603 3.113a.375.375 0 0 1-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112Z" /></svg>`
+      };
+      return icons[category] || `<svg viewBox="0 0 24 24" style="width:1.2rem;height:1.2rem;color:#94a3b8;" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /></svg>`;
+    },
+    
+    getIconColor(stepColor) {
+      const colors = {
+        primary: '#3b82f6',
+        success: '#22c55e',
+        secondary: '#f000b9',
+        warning: '#f59e0b'
+      };
+      return colors[stepColor] || '#64748b';
+    },
+    
+    showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `fixed top-4 right-4 z-[200] px-6 py-4 rounded-lg shadow-lg text-white font-medium transition-all ${
+        type === 'success' ? 'bg-success' : type === 'error' ? 'bg-error' : 'bg-info'
+      }`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+    }
+  };
+}
+</script>
+
+<style>
+/* Estilos para os cards dos tópicos */
+.topic-card {
+  border-radius: 0.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.topic-title {
+  color: #1e293b;
+}
+
+/* Dark mode com classe .dark no html */
+.dark .topic-card {
+  background: #1e2939 !important;
+  border-color: #3d4e68 !important;
+}
+
+.dark .topic-title {
+  color: #e2e8f0 !important;
+}
+</style>

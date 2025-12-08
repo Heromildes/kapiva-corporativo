@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_08_122227) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_08_132844) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -35,6 +35,54 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_122227) do
     t.index ["owner_id"], name: "index_employee_groups_on_owner_id"
   end
 
+  create_table "topic_attachments", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "topic_uid"
+    t.bigint "trail_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["trail_id"], name: "index_topic_attachments_on_trail_id"
+  end
+
+  create_table "trail_dones", force: :cascade do |t|
+    t.string "code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id"], name: "index_trail_dones_on_user_id"
+  end
+
+  create_table "trail_employee_groups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "employee_group_id", null: false
+    t.bigint "trail_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_group_id"], name: "index_trail_employee_groups_on_employee_group_id"
+    t.index ["trail_id", "employee_group_id"], name: "index_trail_employee_groups_on_trail_id_and_employee_group_id", unique: true
+    t.index ["trail_id"], name: "index_trail_employee_groups_on_trail_id"
+  end
+
+  create_table "trail_employees", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "employee_id", null: false
+    t.bigint "trail_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_trail_employees_on_employee_id"
+    t.index ["trail_id", "employee_id"], name: "index_trail_employees_on_trail_id_and_employee_id", unique: true
+    t.index ["trail_id"], name: "index_trail_employees_on_trail_id"
+  end
+
+  create_table "trails", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.bigint "owner_id", null: false
+    t.boolean "published", default: false
+    t.jsonb "steps", default: "[]", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_trails_on_owner_id"
+    t.index ["published"], name: "index_trails_on_published"
+  end
+
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
@@ -54,4 +102,11 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_122227) do
   add_foreign_key "employee_group_employees", "employee_groups"
   add_foreign_key "employee_group_employees", "users", column: "employee_id"
   add_foreign_key "employee_groups", "users", column: "owner_id"
+  add_foreign_key "topic_attachments", "trails"
+  add_foreign_key "trail_dones", "users"
+  add_foreign_key "trail_employee_groups", "employee_groups"
+  add_foreign_key "trail_employee_groups", "trails"
+  add_foreign_key "trail_employees", "trails"
+  add_foreign_key "trail_employees", "users", column: "employee_id"
+  add_foreign_key "trails", "users", column: "owner_id"
 end

@@ -1,0 +1,493 @@
+require 'set'
+
+module Admin
+  class TrailsController < BaseController
+    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic]
+
+    def index
+      @trails = current_user.owned_trails.recent
+    end
+
+    def new
+      @trail = current_user.owned_trails.build
+    end
+
+    def create
+      @trail = current_user.owned_trails.build(trail_params)
+      
+      # Converter steps de string JSON para array se necessário
+      if @trail.steps.is_a?(String)
+        @trail.steps = JSON.parse(@trail.steps) rescue []
+      end
+      
+      if @trail.save
+        # Processar compartilhamento com colaboradores e grupos
+        share_targets = params[:share_targets].present? ? params[:share_targets].reject(&:blank?) : []
+        
+        selected_employee_ids = []
+        selected_employee_group_ids = []
+        
+        share_targets.each do |target|
+          if target.start_with?('employee_group_')
+            selected_employee_group_ids << target.sub('employee_group_', '').to_i
+          elsif target.start_with?('employee_')
+            selected_employee_ids << target.sub('employee_', '').to_i
+          end
+        end
+        
+        # Compartilhar com grupos de colaboradores
+        selected_employee_group_ids.each do |group_id|
+          group = current_user.owned_employee_groups.find_by(id: group_id)
+          next unless group
+          TrailEmployeeGroup.create(trail: @trail, employee_group: group)
+        end
+        
+        # Compartilhar com colaboradores individuais
+        selected_employee_ids.each do |employee_id|
+          employee = User.where(user_type: :employee).find_by(id: employee_id)
+          next unless employee
+          TrailEmployee.create(trail: @trail, employee: employee)
+        end
+        
+        redirect_to edit_admin_trail_path(@trail), notice: 'Trilha criada com sucesso!'
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def show
+      respond_to do |format|
+        format.html do
+          # Extract topic IDs from steps for future use with summaries/exercise_lists
+          topic_ids = []
+          (@trail.steps || []).each do |step|
+            (step['modules'] || []).each do |module_item|
+              (module_item['topics'] || []).each do |topic|
+                topic_ids << (topic[:id] || topic['id']).to_s
+              end
+            end
+          end
+          
+          # Load topic attachments for PDFs
+          @topic_attachments = {}
+          @trail.topic_attachments.each do |attachment|
+            @topic_attachments[attachment.topic_uid] = attachment
+          end
+          
+          # Load completed topics
+          @completed_topics = Set.new(current_user.trail_dones.where(code: topic_ids).pluck(:code))
+          
+          # Placeholder for summaries and exercise_lists (not implemented yet)
+          # @generated_summaries = {}
+          # @generated_exercise_lists = {}
+        end
+        format.json do
+          render json: {
+            title: @trail.title,
+            description: @trail.description,
+            steps: @trail.steps || []
+          }
+        end
+      end
+    end
+
+    def edit
+    end
+
+    def update
+      if @trail.update(trail_params)
+        # Processar compartilhamento com colaboradores e grupos
+        share_targets = params[:share_targets].present? ? params[:share_targets].reject(&:blank?) : []
+        
+        # Remover compartilhamentos existentes
+        @trail.trail_employees.destroy_all
+        @trail.trail_employee_groups.destroy_all
+        
+        selected_employee_ids = []
+        selected_employee_group_ids = []
+        
+        share_targets.each do |target|
+          if target.start_with?('employee_group_')
+            selected_employee_group_ids << target.sub('employee_group_', '').to_i
+          elsif target.start_with?('employee_')
+            selected_employee_ids << target.sub('employee_', '').to_i
+          end
+        end
+        
+        # Compartilhar com grupos de colaboradores
+        selected_employee_group_ids.each do |group_id|
+          group = current_user.owned_employee_groups.find_by(id: group_id)
+          next unless group
+          TrailEmployeeGroup.create(trail: @trail, employee_group: group)
+        end
+        
+        # Compartilhar com colaboradores individuais
+        selected_employee_ids.each do |employee_id|
+          employee = User.where(user_type: :employee).find_by(id: employee_id)
+          next unless employee
+          TrailEmployee.create(trail: @trail, employee: employee)
+        end
+        
+        respond_to do |format|
+          format.html { redirect_to admin_trail_path(@trail), notice: 'Trilha atualizada com sucesso!' }
+          format.json { render json: { success: true } }
+        end
+      else
+        respond_to do |format|
+          format.html { render :edit, status: :unprocessable_entity }
+          format.json { render json: { success: false, errors: @trail.errors.full_messages }, status: :unprocessable_entity }
+        end
+      end
+    end
+
+    def destroy
+      @trail.destroy
+      redirect_to admin_trails_path, notice: 'Trilha removida com sucesso!'
+    end
+
+    def generate_api
+      # Montagem dos atributos
+      attrs = {
+        subject: params[:subject],
+        content: params[:content],
+        size: params[:size],
+        observations: params[:observations]
+      }
+
+      # Geração da trilha
+      result = GenerateTrail.new(**attrs.symbolize_keys).call
+
+      if result[:success]
+        # Criar a trilha a partir do resultado da IA
+        trail = current_user.owned_trails.build(
+          title: attrs[:subject],
+          steps: result[:result]['steps'],
+          published: false
+        )
+        
+        if trail.save
+          # Processar compartilhamento com colaboradores e grupos
+          share_targets = params[:share_targets].present? ? params[:share_targets].reject(&:blank?) : []
+          
+          selected_employee_ids = []
+          selected_employee_group_ids = []
+          
+          share_targets.each do |target|
+            if target.start_with?('employee_group_')
+              selected_employee_group_ids << target.sub('employee_group_', '').to_i
+            elsif target.start_with?('employee_')
+              selected_employee_ids << target.sub('employee_', '').to_i
+            end
+          end
+          
+          # Compartilhar com grupos de colaboradores
+          selected_employee_group_ids.each do |group_id|
+            group = current_user.owned_employee_groups.find_by(id: group_id)
+            next unless group
+            TrailEmployeeGroup.create(trail: trail, employee_group: group)
+          end
+          
+          # Compartilhar com colaboradores individuais
+          selected_employee_ids.each do |employee_id|
+            employee = User.where(user_type: :employee).find_by(id: employee_id)
+            next unless employee
+            TrailEmployee.create(trail: trail, employee: employee)
+          end
+          
+          flash[:notice] = "Trilha gerada com sucesso!"
+          redirect_to admin_trail_path(trail)
+        else
+          Rails.logger.error "Erro ao salvar trilha: #{trail.errors.full_messages.join(', ')}"
+          flash[:error] = "Ocorreu um erro ao salvar a trilha. Tente novamente."
+          redirect_to admin_trails_path
+        end
+      else
+        Rails.logger.error "Erro na API: #{result[:error]}"
+        flash[:error] = "Ocorreu um erro ao gerar a trilha: #{result[:error]}"
+        redirect_to admin_trails_path
+      end
+    end
+
+    # AJAX Methods for live editing
+    def create_step
+      steps = @trail.steps || []
+      
+      new_step = {
+        id: Time.now.to_i,
+        name: params[:name] || "Novo Passo",
+        description: params[:description] || "",
+        color: params[:color] || "success",
+        modules: []
+      }
+      
+      steps << new_step
+      
+      if @trail.update(steps: steps)
+        render json: { success: true, step: new_step }
+      else
+        render json: { success: false, error: @trail.errors.full_messages.join(', ') }, status: :unprocessable_entity
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def update_step
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      
+      step = steps.find { |s| (s[:id] || s['id']).to_i == step_id }
+      if step
+        step['name'] = params[:name] if params[:name]
+        step['description'] = params[:description] if params[:description]
+        step['color'] = params[:color] if params[:color]
+        
+        @trail.update(steps: steps)
+        render json: { success: true, step: step }
+      else
+        render json: { success: false, error: 'Step not found' }, status: :not_found
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def delete_step
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      
+      steps.reject! { |s| (s[:id] || s['id']).to_i == step_id }
+      @trail.update(steps: steps)
+      
+      render json: { success: true }
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def create_module
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      
+      step = steps.find { |s| (s[:id] || s['id']).to_i == step_id }
+      if step
+        step['modules'] ||= []
+        new_module = {
+          id: "module_#{Time.now.to_i}",
+          title: params[:title] || "Novo Módulo",
+          topics: []
+        }
+        step['modules'] << new_module
+        
+        @trail.update(steps: steps)
+        render json: { success: true, module: new_module }
+      else
+        render json: { success: false, error: 'Step not found' }, status: :not_found
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def update_module
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      module_id = params[:module_id]
+      
+      step = steps.find { |s| (s[:id] || s['id']).to_i == step_id }
+      if step
+        mod = (step['modules'] || []).find { |m| (m[:id] || m['id']) == module_id }
+        if mod
+          mod['title'] = params[:title] if params[:title]
+          
+          @trail.update(steps: steps)
+          render json: { success: true, module: mod }
+        else
+          render json: { success: false, error: 'Module not found' }, status: :not_found
+        end
+      else
+        render json: { success: false, error: 'Step not found' }, status: :not_found
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def delete_module
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      module_id = params[:module_id]
+      
+      step = steps.find { |s| (s[:id] || s['id']).to_i == step_id }
+      if step
+        step['modules']&.reject! { |m| (m[:id] || m['id']) == module_id }
+        
+        @trail.update(steps: steps)
+        render json: { success: true }
+      else
+        render json: { success: false, error: 'Step not found' }, status: :not_found
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def create_topic
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      module_id = params[:module_id]
+      
+      step = steps.find { |s| (s[:id] || s['id']).to_i == step_id }
+      if step
+        mod = (step['modules'] || []).find { |m| (m[:id] || m['id']) == module_id }
+        if mod
+          mod['topics'] ||= []
+          new_topic = {
+            id: "topic_#{Time.now.to_i}",
+            title: params[:title] || "Novo Tópico",
+            category: params[:category] || "explanation",
+            points: (params[:points] || 0).to_i,
+            link: normalize_link(params[:link])
+          }.compact
+          
+          mod['topics'] << new_topic
+          
+          # Handle PDF upload if present
+          if params[:pdf].present?
+            # Validar tamanho do arquivo (200 MB máximo)
+            if params[:pdf].size > 200.megabytes
+              render json: { success: false, error: 'O arquivo PDF deve ter no máximo 200 MB' }, status: :unprocessable_entity
+              return
+            end
+            
+            attachment = TopicAttachment.new(
+              trail_id: @trail.id, 
+              topic_uid: new_topic[:id]
+            )
+            attachment.pdf.attach(params[:pdf])
+            unless attachment.save
+              render json: { success: false, error: attachment.errors.full_messages.join(', ') }, status: :unprocessable_entity
+              return
+            end
+          end
+          
+          @trail.update(steps: steps)
+          render json: { success: true, topic: new_topic }
+        else
+          render json: { success: false, error: 'Module not found' }, status: :not_found
+        end
+      else
+        render json: { success: false, error: 'Step not found' }, status: :not_found
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def update_topic
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      module_id = params[:module_id]
+      topic_id = params[:topic_id]
+      
+      step = steps.find { |s| (s[:id] || s['id']).to_i == step_id }
+      if step
+        mod = (step['modules'] || []).find { |m| (m[:id] || m['id']) == module_id }
+        if mod
+          topic = (mod['topics'] || []).find { |t| (t[:id] || t['id']) == topic_id }
+          if topic
+            topic['title'] = params[:title] if params[:title]
+            topic['category'] = params[:category] if params[:category]
+            topic['points'] = params[:points].to_i if params[:points]
+            topic['link'] = normalize_link(params[:link]) if params[:link]
+            
+            # Handle PDF upload if present
+            if params[:pdf].present?
+              # Validar tamanho do arquivo (200 MB máximo)
+              if params[:pdf].size > 200.megabytes
+                render json: { success: false, error: 'O arquivo PDF deve ter no máximo 200 MB' }, status: :unprocessable_entity
+                return
+              end
+              
+              attachment = TopicAttachment.find_or_initialize_by(
+                trail_id: @trail.id,
+                topic_uid: topic_id
+              )
+              
+              attachment.pdf.attach(params[:pdf])
+              unless attachment.save
+                render json: { success: false, error: attachment.errors.full_messages.join(', ') }, status: :unprocessable_entity
+                return
+              end
+            end
+            
+            @trail.update(steps: steps)
+            render json: { success: true, topic: topic }
+          else
+            render json: { success: false, error: 'Topic not found' }, status: :not_found
+          end
+        else
+          render json: { success: false, error: 'Module not found' }, status: :not_found
+        end
+      else
+        render json: { success: false, error: 'Step not found' }, status: :not_found
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+    
+    def delete_topic
+      steps = @trail.steps || []
+      step_id = params[:step_id].to_i
+      module_id = params[:module_id]
+      topic_id = params[:topic_id]
+      
+      step = steps.find { |s| (s[:id] || s['id']).to_i == step_id }
+      if step
+        mod = (step['modules'] || []).find { |m| (m[:id] || m['id']) == module_id }
+        if mod
+          mod['topics']&.reject! { |t| (t[:id] || t['id']) == topic_id }
+          
+          @trail.update(steps: steps)
+          render json: { success: true }
+        else
+          render json: { success: false, error: 'Module not found' }, status: :not_found
+        end
+      else
+        render json: { success: false, error: 'Step not found' }, status: :not_found
+      end
+    rescue => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    end
+
+    def toggle_topic
+      topic_id = params[:topic_id]
+      step_id = params[:step_id]
+      module_id = params[:module_id]
+      
+      if current_user.trail_dones.exists?(code: topic_id)
+        current_user.trail_dones.find_by(code: topic_id).destroy
+      else
+        current_user.trail_dones.create(code: topic_id)
+      end
+      
+      # Redirect with parameters to keep accordion open
+      redirect_to admin_trail_path(@trail, step_id: step_id, module_id: module_id) + "#module_#{module_id}"
+    end
+
+    private
+
+    def set_trail
+      @trail = current_user.owned_trails.find(params[:id])
+    rescue ActiveRecord::RecordNotFound
+      redirect_to admin_trails_path, alert: 'Trilha não encontrada.'
+    end
+
+    def trail_params
+      params.require(:trail).permit(:title, :description, :published, :steps)
+    end
+
+    def normalize_link(link)
+      return nil if link.blank?
+      
+      link = link.strip
+      unless link.match?(/^https?:\/\//)
+        link = "https://#{link}"
+      end
+      link
+    end
+  end
+end

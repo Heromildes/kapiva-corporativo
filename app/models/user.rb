@@ -23,6 +23,12 @@ class User < ApplicationRecord
   has_many :employee_group_employees, class_name: 'EmployeeGroupEmployee', foreign_key: 'employee_id', dependent: :destroy
   has_many :employee_groups, through: :employee_group_employees, source: :employee_group
 
+  # Relacionamentos com Trails
+  has_many :owned_trails, class_name: 'Trail', foreign_key: 'owner_id', dependent: :destroy
+  has_many :trail_employees, class_name: 'TrailEmployee', foreign_key: 'employee_id', dependent: :destroy
+  has_many :trails, through: :trail_employees, source: :trail
+  has_many :trail_dones, dependent: :destroy
+
   # Métodos auxiliares
   def admin?
     user_type == 'admin'

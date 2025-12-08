@@ -9,6 +9,10 @@ class EmployeeGroup < ApplicationRecord
   has_many :employee_group_employees, dependent: :destroy
   has_many :employees, through: :employee_group_employees, source: :employee
   
+  # Relacionamentos com Trails
+  has_many :trail_employee_groups, class_name: 'TrailEmployeeGroup', dependent: :destroy
+  has_many :trails, through: :trail_employee_groups
+  
   # Validações
   validates :name, presence: true, length: { minimum: 2, maximum: 100 }
   validates :description, length: { maximum: 500 }

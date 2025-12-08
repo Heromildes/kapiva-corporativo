@@ -23,6 +23,12 @@ gem "jbuilder"
 # Authentication solution for Rails [https://github.com/heartcombo/devise]
 gem "devise"
 
+# LLM integration for AI features
+gem "ruby_llm"
+
+# HTTP client for API requests
+gem "httparty"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

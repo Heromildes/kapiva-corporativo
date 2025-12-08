@@ -1,6 +1,23 @@
 Rails.application.routes.draw do
   namespace :admin do
     resources :employees
+    resources :trails do
+      collection do
+        post :generate_api
+      end
+      member do
+        post :create_step
+        patch 'steps/:step_id', to: 'trails#update_step', as: :update_step
+        delete 'steps/:step_id', to: 'trails#delete_step', as: :delete_step
+        post 'steps/:step_id/modules', to: 'trails#create_module', as: :create_module
+        patch 'steps/:step_id/modules/:module_id', to: 'trails#update_module', as: :update_module
+        delete 'steps/:step_id/modules/:module_id', to: 'trails#delete_module', as: :delete_module
+        post 'steps/:step_id/modules/:module_id/topics', to: 'trails#create_topic', as: :create_topic
+        patch 'steps/:step_id/modules/:module_id/topics/:topic_id', to: 'trails#update_topic', as: :update_topic
+        delete 'steps/:step_id/modules/:module_id/topics/:topic_id', to: 'trails#delete_topic', as: :delete_topic
+        post 'toggle_topic', to: 'trails#toggle_topic', as: :toggle_topic
+      end
+    end
     resources :employee_groups do
       member do
         post :add_employee
