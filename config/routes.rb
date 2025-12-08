@@ -19,6 +19,8 @@ Rails.application.routes.draw do
         post 'generate_summary', to: 'trails#generate_summary', as: :generate_summary
         get 'show_summary', to: 'trails#show_summary', as: :show_summary
         post 'generate_point_explanation', to: 'trails#generate_point_explanation', as: :generate_point_explanation
+        post 'generate_exercise', to: 'trails#generate_exercise', as: :generate_exercise
+        get 'show_exercise', to: 'trails#show_exercise', as: :show_exercise
         get 'check_generation_status', to: 'trails#check_generation_status', as: :check_generation_status
       end
     end
@@ -29,6 +31,16 @@ Rails.application.routes.draw do
       end
     end
   end
+  
+  namespace :employee do
+    resources :trails, only: [:index, :show] do
+      member do
+        get 'show_summary', to: 'trails#show_summary', as: :show_summary
+        get 'show_exercise', to: 'trails#show_exercise', as: :show_exercise
+      end
+    end
+  end
+  
   devise_for :users
   get "home/index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

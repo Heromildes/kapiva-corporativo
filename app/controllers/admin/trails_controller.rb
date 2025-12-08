@@ -2,7 +2,7 @@ require 'set'
 
 module Admin
   class TrailsController < BaseController
-    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation, :check_generation_status]
+    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation, :generate_exercise, :show_exercise, :check_generation_status]
 
     def index
       @trails = current_user.owned_trails.recent
@@ -83,8 +83,11 @@ module Admin
             @generated_summaries[summary.topic_uid] = summary
           end
           
-          # Placeholder for exercise_lists (not implemented yet)
-          @generated_exercise_lists = {}
+          # Load topic exercises
+          @generated_exercises = {}
+          @trail.topic_exercises.each do |exercise|
+            @generated_exercises[exercise.topic_uid] = exercise
+          end
           
           # Verificar se está gerando explicações
           @generating = params[:generating] == 'true'
@@ -100,28 +103,41 @@ module Admin
     end
     
     def check_generation_status
-      # Verificar se todas as explicações foram geradas
-      # Contar quantos tópicos de explicação existem
+      # Verificar se todas as explicações e exercícios foram gerados
+      # Contar quantos tópicos de explicação e exercício existem
       total_explanation_topics = 0
+      total_exercise_topics = 0
+      
       (@trail.steps || []).each do |step|
         (step['modules'] || []).each do |module_item|
           (module_item['topics'] || []).each do |topic|
             category = topic[:category] || topic['category']
             if category == 'explanation'
               total_explanation_topics += 1
+            elsif category == 'exercise'
+              total_exercise_topics += 1
             end
           end
         end
       end
       
-      generated_count = @trail.topic_summaries.count
-      # Considera completo se summaries_generated_at foi definido OU se já gerou todas as explicações
-      completed = @trail.summaries_generated_at.present? || (total_explanation_topics > 0 && generated_count >= total_explanation_topics)
+      generated_summaries_count = @trail.topic_summaries.count
+      generated_exercises_count = @trail.topic_exercises.count
+      
+      # Considera completo se summaries_generated_at foi definido OU se já gerou todas as explicações E exercícios
+      completed = @trail.summaries_generated_at.present? || 
+                  (total_explanation_topics > 0 && generated_summaries_count >= total_explanation_topics && 
+                   total_exercise_topics > 0 && generated_exercises_count >= total_exercise_topics) ||
+                  (total_explanation_topics == 0 && total_exercise_topics > 0 && generated_exercises_count >= total_exercise_topics) ||
+                  (total_explanation_topics > 0 && generated_summaries_count >= total_explanation_topics && total_exercise_topics == 0)
+      
+      generated_count = generated_summaries_count + generated_exercises_count
+      total = total_explanation_topics + total_exercise_topics
       
       render json: {
         completed: completed,
         generated: generated_count,
-        total: total_explanation_topics
+        total: total
       }
     end
 
@@ -564,6 +580,59 @@ module Admin
       end
 
       # Buscar informações do tópico para contexto
+      @topic = find_topic_in_steps(topic_uid)
+    end
+
+    def generate_exercise
+      topic_uid = params[:topic_uid] || params[:code]
+
+      # Verificar se já existe exercício para este tópico
+      existing_exercise = @trail.topic_exercises.find_by(topic_uid: topic_uid)
+      if existing_exercise
+        redirect_to show_exercise_admin_trail_path(@trail, topic_uid: topic_uid), notice: 'Exercício já existe para este tópico.'
+        return
+      end
+
+      # Buscar informações do tópico
+      topic = find_topic_in_steps(topic_uid)
+      unless topic
+        redirect_to admin_trail_path(@trail), alert: 'Tópico não encontrado.'
+        return
+      end
+
+      service = GenerateTopicExercise.new(
+        subject: @trail.title,
+        content: topic[:title] || topic['title'],
+        timeout: 90
+      )
+
+      result = service.call
+
+      if result[:success]
+        topic_exercise = @trail.topic_exercises.create!(
+          topic_uid: topic_uid,
+          subject: @trail.title,
+          content: topic[:title] || topic['title'],
+          result: result[:result],
+          owner: current_user
+        )
+
+        redirect_to show_exercise_admin_trail_path(@trail, topic_uid: topic_uid), notice: 'Exercícios gerados com sucesso!'
+      else
+        Rails.logger.error "[TrailsController#generate_exercise] Erro: #{result[:error]}"
+        redirect_to admin_trail_path(@trail), alert: "Erro ao gerar exercícios: #{result[:error]}"
+      end
+    end
+
+    def show_exercise
+      topic_uid = params[:topic_uid]
+      @topic_exercise = @trail.topic_exercises.find_by(topic_uid: topic_uid)
+      
+      unless @topic_exercise
+        redirect_to admin_trail_path(@trail), alert: 'Exercício não encontrado.'
+        return
+      end
+
       @topic = find_topic_in_steps(topic_uid)
     end
 

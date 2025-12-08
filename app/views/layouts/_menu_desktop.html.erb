@@ -47,85 +47,99 @@
               </a>
             </div>
 
-            <!-- Colaboradores -->
-            <div x-data="usePopper({placement:'bottom-start',offset:4})" @click.outside="isShowPopper &amp;&amp; (isShowPopper = false)" class="inline-flex">
-              <button x-ref="popperRef" @click="isShowPopper = !isShowPopper"
-                class="btn space-x-2 px-2 py-1.5 text-xs+ font-medium leading-none text-slate-600 hover:text-slate-800 hover:bg-slate-300/20 active:bg-slate-300/25 dark:text-navy-200 dark:hover:text-navy-100 dark:hover:bg-navy-300/20 dark:active:bg-navy-300/25"
-              >
-                <svg class="size-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M11.0126 16.5002C11.1557 13.6757 12.5251 11 15.5 11C18.4749 11 19.8443 13.6757 19.9874 16.5002C20.0014 16.7759 19.7761 17 19.5 17H11.5C11.2239 17 10.9986 16.7759 11.0126 16.5002Z" fill="currentColor" fill-opacity="0.24"/>
-                  <path d="M4.0126 16.5002C4.15567 13.6757 5.52513 11 8.5 11C11.4749 11 12.8443 13.6757 12.9874 16.5002C13.0014 16.7759 12.7761 17 12.5 17H4.5C4.22386 17 3.99863 16.7759 4.0126 16.5002Z" fill="currentColor" fill-opacity="0.24"/>
-                  <circle cx="15.5" cy="7.5" r="2.5" fill="currentColor" fill-opacity="0.24"/>
-                  <circle cx="2.5" cy="2.5" r="2.5" transform="matrix(-1 0 0 1 11 5)" fill="currentColor" fill-opacity="0.24"/>
-                  <path d="M7.01399 17.5002C7.17295 14.6757 8.69457 12 12 12C15.3054 12 16.827 14.6757 16.986 17.5002C17.0015 17.7759 16.7761 18 16.5 18H7.5C7.22386 18 6.99848 17.7759 7.01399 17.5002Z" fill="currentColor"/>
-                  <circle cx="12" cy="8" r="3" fill="currentColor"/>
-                </svg>
-                <span>Colaboradores</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="size-4 transition-transform duration-200"
-                  :class="isShowPopper && 'rotate-180'"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
+            <% if current_user&.admin? %>
+              <!-- Colaboradores (apenas para admin) -->
+              <div x-data="usePopper({placement:'bottom-start',offset:4})" @click.outside="isShowPopper &amp;&amp; (isShowPopper = false)" class="inline-flex">
+                <button x-ref="popperRef" @click="isShowPopper = !isShowPopper"
+                  class="btn space-x-2 px-2 py-1.5 text-xs+ font-medium leading-none text-slate-600 hover:text-slate-800 hover:bg-slate-300/20 active:bg-slate-300/25 dark:text-navy-200 dark:hover:text-navy-100 dark:hover:bg-navy-300/20 dark:active:bg-navy-300/25"
                 >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
-              <div x-ref="popperRoot" class="popper-root" :class="isShowPopper &amp;&amp; 'show'">
-                <div class="popper-box max-h-[calc(100vh-120px)] overflow-y-auto rounded-md border border-slate-150 bg-white py-1.5 font-inter dark:border-navy-500 dark:bg-navy-700">
-                  <ul>
-                    <li>
+                  <svg class="size-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.0126 16.5002C11.1557 13.6757 12.5251 11 15.5 11C18.4749 11 19.8443 13.6757 19.9874 16.5002C20.0014 16.7759 19.7761 17 19.5 17H11.5C11.2239 17 10.9986 16.7759 11.0126 16.5002Z" fill="currentColor" fill-opacity="0.24"/>
+                    <path d="M4.0126 16.5002C4.15567 13.6757 5.52513 11 8.5 11C11.4749 11 12.8443 13.6757 12.9874 16.5002C13.0014 16.7759 12.7761 17 12.5 17H4.5C4.22386 17 3.99863 16.7759 4.0126 16.5002Z" fill="currentColor" fill-opacity="0.24"/>
+                    <circle cx="15.5" cy="7.5" r="2.5" fill="currentColor" fill-opacity="0.24"/>
+                    <circle cx="2.5" cy="2.5" r="2.5" transform="matrix(-1 0 0 1 11 5)" fill="currentColor" fill-opacity="0.24"/>
+                    <path d="M7.01399 17.5002C7.17295 14.6757 8.69457 12 12 12C15.3054 12 16.827 14.6757 16.986 17.5002C17.0015 17.7759 16.7761 18 16.5 18H7.5C7.22386 18 6.99848 17.7759 7.01399 17.5002Z" fill="currentColor"/>
+                    <circle cx="12" cy="8" r="3" fill="currentColor"/>
+                  </svg>
+                  <span>Colaboradores</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="size-4 transition-transform duration-200"
+                    :class="isShowPopper && 'rotate-180'"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+                <div x-ref="popperRoot" class="popper-root" :class="isShowPopper &amp;&amp; 'show'">
+                  <div class="popper-box max-h-[calc(100vh-120px)] overflow-y-auto rounded-md border border-slate-150 bg-white py-1.5 font-inter dark:border-navy-500 dark:bg-navy-700">
+                    <ul>
+                      <li>
                       <%= link_to admin_employees_path, 
-                            class: "flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100",
-                            data: { turbo: false } do %>
-                        <div class="flex items-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                          </svg>
-                          Lista de Colaboradores
-                        </div>
-                      <% end %>
-                    </li>
-                    <li>
+                            class: "flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100" do %>
+                          <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                              <circle cx="9" cy="7" r="4"></circle>
+                              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            Lista de Colaboradores
+                          </div>
+                        <% end %>
+                      </li>
+                      <li>
                       <%= link_to admin_employee_groups_path, 
-                            class: "flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100",
-                            data: { turbo: false } do %>
-                        <div class="flex items-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="8.5" cy="7" r="4"></circle>
-                            <line x1="20" y1="8" x2="20" y2="14"></line>
-                            <line x1="23" y1="11" x2="17" y2="11"></line>
-                          </svg>
-                          Grupos de Colaboradores
-                        </div>
-                      <% end %>
-                    </li>
-                  </ul>
+                            class: "flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100" do %>
+                          <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                              <circle cx="8.5" cy="7" r="4"></circle>
+                              <line x1="20" y1="8" x2="20" y2="14"></line>
+                              <line x1="23" y1="11" x2="17" y2="11"></line>
+                            </svg>
+                            Grupos de Colaboradores
+                          </div>
+                        <% end %>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Trilha de Estudos -->
-            <div class="inline-flex">
-              <%= link_to admin_trails_path, 
-                    class: "btn space-x-2 px-2 py-1.5 text-xs+ font-medium leading-none text-slate-600 hover:text-slate-800 hover:bg-slate-300/20 active:bg-slate-300/25 dark:text-navy-200 dark:hover:text-navy-100 dark:hover:bg-navy-300/20 dark:active:bg-navy-300/25",
-                    data: { turbo: false } do %>
-                <svg class="size-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
-                </svg>
-                <span>Trilha de Estudos</span>
-              <% end %>
-            </div>
+              <!-- Trilha de Estudos (admin) -->
+              <div class="inline-flex">
+                <%= link_to admin_trails_path, 
+                      class: (params[:controller] == 'admin/trails' && params[:action] == 'index' ? 
+                        "btn space-x-2 bg-success/10 px-2 py-1.5 text-xs+ font-medium leading-none text-success dark:bg-success-light/10 dark:text-success-light" :
+                        "btn space-x-2 px-2 py-1.5 text-xs+ font-medium leading-none text-slate-600 hover:text-slate-800 hover:bg-slate-300/20 active:bg-slate-300/25 dark:text-navy-200 dark:hover:text-navy-100 dark:hover:bg-navy-300/20 dark:active:bg-navy-300/25") do %>
+                  <svg class="size-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                  </svg>
+                  <span>Trilha de Estudos</span>
+                <% end %>
+              </div>
+            <% else %>
+              <!-- Trilha de Estudos (employee) -->
+              <div class="inline-flex">
+                <%= link_to employee_trails_path, 
+                      class: (params[:controller] == 'employee/trails' && params[:action] == 'index' ? 
+                        "btn space-x-2 bg-success/10 px-2 py-1.5 text-xs+ font-medium leading-none text-success dark:bg-success-light/10 dark:text-success-light" :
+                        "btn space-x-2 px-2 py-1.5 text-xs+ font-medium leading-none text-slate-600 hover:text-slate-800 hover:bg-slate-300/20 active:bg-slate-300/25 dark:text-navy-200 dark:hover:text-navy-100 dark:hover:bg-navy-300/20 dark:active:bg-navy-300/25") do %>
+                  <svg class="size-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                  </svg>
+                  <span>Trilha de Estudos</span>
+                <% end %>
+              </div>
+            <% end %>
 
             <!-- Ranking -->
             <div class="inline-flex">

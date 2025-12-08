@@ -10,6 +10,7 @@ class Trail < ApplicationRecord
       has_many :employee_groups, through: :trail_employee_groups
       has_many :topic_attachments, dependent: :destroy
       has_many :topic_summaries, dependent: :destroy
+      has_many :topic_exercises, dependent: :destroy
   
   # Validations
   validates :title, presence: true, length: { minimum: 3, maximum: 100 }

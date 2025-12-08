@@ -263,7 +263,11 @@
                                       </li>
                                     <% when 'exercise' %>
                                       <li>
-                                        <a href="#" class="flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white">Gerar exercícios</a>
+                                        <% if @generated_exercises[topic_id] %>
+                                          <%= link_to 'Ver exercícios', show_exercise_admin_trail_path(@trail, topic_uid: topic_id), class: "flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white" %>
+                                        <% else %>
+                                          <a href="#" class="flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white">Gerar exercícios</a>
+                                        <% end %>
                                       </li>
                                     <% when 'link' %>
                                       <% 
