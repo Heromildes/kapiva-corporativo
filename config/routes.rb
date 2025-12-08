@@ -18,6 +18,7 @@ Rails.application.routes.draw do
         post 'toggle_topic', to: 'trails#toggle_topic', as: :toggle_topic
         post 'generate_summary', to: 'trails#generate_summary', as: :generate_summary
         get 'show_summary', to: 'trails#show_summary', as: :show_summary
+        post 'generate_point_explanation', to: 'trails#generate_point_explanation', as: :generate_point_explanation
       end
     end
     resources :employee_groups do

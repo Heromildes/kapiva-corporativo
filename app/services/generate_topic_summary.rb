@@ -23,28 +23,58 @@ class GenerateTopicSummary < BaseGenerator
 
   def build_prompt
     <<~PROMPT
-      Gere uma explicação detalhada dos principais tópicos com base nas seguintes informações:
+      Gere um conteúdo educacional interativo em formato de chatbot com base nas seguintes informações:
 
       Matéria: "#{@subject}"
       Assunto: "#{@content}"
       #{ "Leve em consideração esses dados: \"#{@observations}\"" if @observations.present? }
 
-      A explicação deve ser estruturada no formato JSON, Gere um JSON com exatamente estas três chaves em lowercase sem acento:
+      A estrutura deve ser alternada entre EXPLICAÇÕES e EXERCÍCIOS, sempre começando com uma explicação.
+      Formato: Explicação → Exercício (1 a 3) → Explicação → Exercício (1 a 3) → ...
+
+      Gere um JSON com exatamente estas chaves em lowercase sem acento:
       {
-        "titulo": <string, título da explicação>,
-        "topicos": [
+        "titulo": <string, título principal do conteúdo>,
+        "conteudo": [
           {
-            "titulo": <string, título do tópico>,
-            "conteudo": <string, conteúdo do tópico formatado em HTML. Insira tags HTML para formatação, por exemplo, <code class='bg-gray-100 p-2 rounded text-sm'> para trechos de código e envolva palavras importantes com <span class='text-success'>, etc.>
+            "tipo": "explicacao",
+            "titulo": <string, título da explicação (ex: "O que são negociação em vendas?")>,
+            "texto": <string, conteúdo da explicação formatado em HTML. Use tags HTML para formatação, por exemplo, <code class='bg-gray-100 p-2 rounded text-sm'> para trechos de código e envolva palavras importantes com <span class='text-success'>, etc.>,
+            "pontos": [<array de 1 a 3 strings, cada uma sendo um ponto específico que pode ser explorado mais a fundo (ex: ["Técnicas de negociação", "Objeções comuns", "Fechamento de vendas"])>]
+          },
+          {
+            "tipo": "exercicio",
+            "pergunta": <string, pergunta sobre o conteúdo da explicação anterior>,
+            "opcoes": [<array de 3 a 4 strings, opções de resposta>],
+            "resposta_correta": <integer, índice da opção correta (0-based)>,
+            "explicacao": <string, explicação breve sobre por que a resposta está correta>
+          },
+          {
+            "tipo": "explicacao",
+            "titulo": <string, título da próxima explicação>,
+            "texto": <string, conteúdo da explicação formatado em HTML>,
+            "pontos": [<array de 1 a 3 strings>]
+          },
+          {
+            "tipo": "exercicio",
+            "pergunta": <string, pergunta sobre o conteúdo da explicação anterior>,
+            "opcoes": [<array de 3 a 4 strings>],
+            "resposta_correta": <integer, índice da opção correta (0-based)>,
+            "explicacao": <string, explicação breve sobre por que a resposta está correta>
           },
           ...
-        ],
-        "conclusao": <string, resumo final dos pontos abordados formatado em HTML. A conclusão deve estar apenas aqui, não adicione conclusão nos tópicos.>
+        ]
       }
-      Observe: A resposta deve sempre conter as chaves 'titulo', 'topicos' e 'conclusao'.
-      Atenção: dentro das strings JSON, use \\n para quebras de linha e \\t para tabulações; não inclua quebras literais.
 
-      #{ @size == "grande" ? "Nota: Os tópicos podem ser um ou mais, e cada tópico deve conter um título e um conteúdo descritivo. Gere uma explicação grande com pelo menos 1000 palavras utilizando HTML para formatação e destaque de elementos importantes." : "Nota: Os tópicos podem ser um ou mais, e cada tópico deve conter um título e um conteúdo descritivo, utilizando HTML para formatação." }
+      Regras importantes:
+      - Sempre comece com um item do tipo "explicacao"
+      - Após cada explicação, adicione 1 a 3 exercícios relacionados ao conteúdo dessa explicação
+      - Cada explicação deve ter entre 1 e 3 pontos clicáveis no array "pontos"
+      - Os exercícios devem testar o entendimento do conteúdo da explicação anterior
+      - Use HTML para formatação no campo "texto" das explicações
+      - Dentro das strings JSON, use \\n para quebras de linha e \\t para tabulações; não inclua quebras literais
+      - O array "conteudo" deve ter pelo menos 4 itens (2 explicações e 2 exercícios)
+      #{ @size == "grande" ? "- Gere um conteúdo extenso com pelo menos 6 explicações e 6 exercícios" : "- Gere um conteúdo objetivo com pelo menos 3 explicações e 3 exercícios" }
     PROMPT
   end
 
@@ -85,10 +115,49 @@ class GenerateTopicSummary < BaseGenerator
     end
 
     # 6) Verifica presença das keys obrigatórias
-    required = %w[titulo topicos conclusao]
+    required = %w[titulo conteudo]
     missing  = required - normalized.keys
     unless missing.empty?
       raise JSON::ParserError, "Faltam as chaves: #{missing.join(', ')}"
+    end
+
+    # 7) Valida estrutura do conteúdo
+    unless normalized['conteudo'].is_a?(Array)
+      raise JSON::ParserError, "O campo 'conteudo' deve ser um array"
+    end
+
+    # Valida cada item do conteúdo
+    normalized['conteudo'].each_with_index do |item, index|
+      unless item.is_a?(Hash)
+        raise JSON::ParserError, "Item #{index} do conteúdo deve ser um objeto"
+      end
+
+      unless %w[explicacao exercicio].include?(item['tipo'])
+        raise JSON::ParserError, "Item #{index} deve ter tipo 'explicacao' ou 'exercicio'"
+      end
+
+      if item['tipo'] == 'explicacao'
+        required_explicacao = %w[titulo texto pontos]
+        missing_explicacao = required_explicacao - item.keys
+        unless missing_explicacao.empty?
+          raise JSON::ParserError, "Explicação #{index} falta as chaves: #{missing_explicacao.join(', ')}"
+        end
+        unless item['pontos'].is_a?(Array) && item['pontos'].length.between?(1, 3)
+          raise JSON::ParserError, "Explicação #{index} deve ter entre 1 e 3 pontos"
+        end
+      elsif item['tipo'] == 'exercicio'
+        required_exercicio = %w[pergunta opcoes resposta_correta explicacao]
+        missing_exercicio = required_exercicio - item.keys
+        unless missing_exercicio.empty?
+          raise JSON::ParserError, "Exercício #{index} falta as chaves: #{missing_exercicio.join(', ')}"
+        end
+        unless item['opcoes'].is_a?(Array) && item['opcoes'].length.between?(3, 4)
+          raise JSON::ParserError, "Exercício #{index} deve ter entre 3 e 4 opções"
+        end
+        unless item['resposta_correta'].is_a?(Integer) && item['resposta_correta'].between?(0, item['opcoes'].length - 1)
+          raise JSON::ParserError, "Exercício #{index} tem resposta_correta inválida"
+        end
+      end
     end
 
     # Criar objeto message com informações de tokens (já fornecidas pelo BaseGenerator)

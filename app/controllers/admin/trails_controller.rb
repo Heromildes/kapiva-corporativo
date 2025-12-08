@@ -2,7 +2,7 @@ require 'set'
 
 module Admin
   class TrailsController < BaseController
-    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary]
+    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation]
 
     def index
       @trails = current_user.owned_trails.recent
@@ -533,6 +533,48 @@ module Admin
 
       # Buscar informações do tópico para contexto
       @topic = find_topic_in_steps(topic_uid)
+    end
+
+    def generate_point_explanation
+      topic_uid = params[:topic_uid]
+      ponto = params[:ponto]
+      contexto = params[:contexto] || ''
+      
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      unless @topic_summary
+        render json: { success: false, error: 'Explicação não encontrada.' }, status: :not_found
+        return
+      end
+
+      # Gerar explicação sobre o ponto específico
+      service = GenerateTopicSummary.new(
+        subject: @topic_summary.subject,
+        content: "#{@topic_summary.content} - #{ponto}",
+        size: 'curto',
+        observations: "Explique detalhadamente sobre: #{ponto}. Contexto: #{contexto}",
+        timeout: 90
+      )
+
+      result = service.call
+
+      if result[:success] && result[:result]['conteudo']&.first
+        # Retorna apenas a primeira explicação do resultado
+        explicacao = result[:result]['conteudo'].find { |item| item['tipo'] == 'explicacao' }
+        if explicacao
+          render json: { 
+            success: true, 
+            explicacao: {
+              titulo: explicacao['titulo'] || ponto,
+              texto: explicacao['texto'],
+              pontos: explicacao['pontos'] || []
+            }
+          }
+        else
+          render json: { success: false, error: 'Não foi possível gerar a explicação.' }
+        end
+      else
+        render json: { success: false, error: result[:error] || 'Erro ao gerar explicação.' }
+      end
     end
 
     private
