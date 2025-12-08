@@ -1,0 +1,2 @@
+module Admin::EmployeeGroupsHelper
+end

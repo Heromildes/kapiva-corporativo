@@ -5,4 +5,30 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   enum :user_type, { admin: 0, employee: 1 }
+  enum :role, { 
+    gerente: 0, 
+    coordenador: 1, 
+    supervisor: 2, 
+    analista: 3, 
+    assistente: 4, 
+    especialista: 5,
+    consultor: 6,
+    estagiario: 7
+  }
+
+  # Relacionamentos com EmployeeGroups (como owner/admin)
+  has_many :owned_employee_groups, class_name: 'EmployeeGroup', foreign_key: 'owner_id', dependent: :destroy
+
+  # Relacionamentos com EmployeeGroups (como employee)
+  has_many :employee_group_employees, class_name: 'EmployeeGroupEmployee', foreign_key: 'employee_id', dependent: :destroy
+  has_many :employee_groups, through: :employee_group_employees, source: :employee_group
+
+  # Métodos auxiliares
+  def admin?
+    user_type == 'admin'
+  end
+
+  def employee?
+    user_type == 'employee'
+  end
 end

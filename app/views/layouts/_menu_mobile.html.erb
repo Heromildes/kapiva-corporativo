@@ -83,16 +83,15 @@
                   class="mt-1 space-y-1"
                   style="margin-left: 28px;"
                 >
-                  <a 
-                    href="#" 
-                    class="
-                      flex font-medium items-center py-2 px-4 mx-2 
-                      text-sm text-slate-600 
-                      rounded-lg transition-all duration-300 
-                      hover:bg-slate-100 
-                      dark:text-navy-200 dark:hover:bg-navy-600
-                    "
-                  >
+                  <%= link_to admin_employees_path,
+                        class: "
+                          flex font-medium items-center py-2 px-4 mx-2 
+                          text-sm text-slate-600 
+                          rounded-lg transition-all duration-300 
+                          hover:bg-slate-100 
+                          dark:text-navy-200 dark:hover:bg-navy-600
+                        ",
+                        data: { turbo: false } do %>
                     <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4 text-success" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                       <circle cx="9" cy="7" r="4"></circle>
@@ -100,25 +99,24 @@
                       <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
                     Lista de Colaboradores
-                  </a>
-                  <a 
-                    href="#" 
-                    class="
-                      flex font-medium items-center py-2 px-4 mx-2 
-                      text-sm text-slate-600 
-                      rounded-lg transition-all duration-300 
-                      hover:bg-slate-100 
-                      dark:text-navy-200 dark:hover:bg-navy-600
-                    "
-                  >
+                  <% end %>
+                  <%= link_to admin_employee_groups_path,
+                        class: "
+                          flex font-medium items-center py-2 px-4 mx-2 
+                          text-sm text-slate-600 
+                          rounded-lg transition-all duration-300 
+                          hover:bg-slate-100 
+                          dark:text-navy-200 dark:hover:bg-navy-600
+                        ",
+                        data: { turbo: false } do %>
                     <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4 text-success" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                       <circle cx="8.5" cy="7" r="4"></circle>
                       <line x1="20" y1="8" x2="20" y2="14"></line>
                       <line x1="23" y1="11" x2="17" y2="11"></line>
                     </svg>
-                    Adicionar Colaborador
-                  </a>
+                    Grupos de Colaboradores
+                  <% end %>
                 </div>
               </li>
 

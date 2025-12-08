@@ -1,0 +1,59 @@
+<main class="main-content w-full px-[var(--margin-x)] pb-8">
+  <div class="flex items-center space-x-4 py-5 lg:py-6 justify-center">
+    <h2 class="text-xl font-medium text-slate-800 dark:text-navy-50 lg:text-2xl">
+      Editar Grupo de Colaboradores
+    </h2>
+  </div>
+
+  <div class="mt-2 grid grid-cols-12 gap-4 sm:mt-5 sm:gap-5 lg:mt-6 lg:gap-6">
+    <div class="col-span-12">
+      <div class="card mt-5 w-full p-4 sm:p-5 bg-white dark:bg-navy-750 rounded-md border border-slate-150 dark:border-navy-500">
+        <div class="flex items-center justify-between py-4">
+          <p class="text-xl font-semibold text-success dark:text-success-light">
+            <%= @employee_group.name if @employee_group.name.present? %>
+          </p>
+          <div class="badge rounded-full border border-success text-success dark:border-success-light dark:text-success-light">
+            Editar
+          </div>
+        </div>
+        <%= form_with model: [:admin, @employee_group], local: true, class: 'needs-validation', novalidate: true do |form| %>
+          <div class="space-y-4">
+            <% if @employee_group.errors.any? %>
+              <div class="mb-3 p-3 bg-red-50 border border-red-200 rounded-md">
+                <h4 class="text-sm font-semibold text-red-800"><%= pluralize(@employee_group.errors.count, "erro") %> impediram este grupo de ser salvo:</h4>
+                <ul class="mt-2 text-sm text-red-700">
+                  <% @employee_group.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <div class="block">
+              <%= form.label :name, "Nome do Grupo", class: 'text-sm font-medium text-slate-600 dark:text-navy-200' %>
+              <%= form.text_field :name, 
+                  class: 'form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900', 
+                  required: true, 
+                  placeholder: 'Ex: Equipe de Vendas' %>
+            </div>
+
+            <div class="block">
+              <%= form.label :description, "Descrição", class: 'text-sm font-medium text-slate-600 dark:text-navy-200' %>
+              <%= form.text_area :description, 
+                  class: 'form-input mt-1 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900', 
+                  rows: 4, 
+                  placeholder: 'Descreva os objetivos e características deste grupo...' %>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <%= link_to 'Cancelar', admin_employee_group_path(@employee_group), 
+                  class: 'btn min-w-[7rem] border border-slate-300 font-medium text-slate-800 hover:bg-slate-150 dark:text-navy-50' %>
+              <%= form.submit 'Atualizar Grupo', 
+                  class: 'btn space-x-2 mt-3 sm:mt-0 bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90' %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</main>

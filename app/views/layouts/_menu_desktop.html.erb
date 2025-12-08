@@ -77,11 +77,13 @@
                   />
                 </svg>
               </button>
-              <div x-ref="popperRoot" class="popper-root" :class="isShowPopper &amp;&amp; 'show'" style="position: fixed; inset: 0px auto auto 0px; margin: 0px; transform: translate3d(375.5px, 110px, 0px);" data-popper-placement="bottom-start">
+              <div x-ref="popperRoot" class="popper-root" :class="isShowPopper &amp;&amp; 'show'">
                 <div class="popper-box max-h-[calc(100vh-120px)] overflow-y-auto rounded-md border border-slate-150 bg-white py-1.5 font-inter dark:border-navy-500 dark:bg-navy-700">
                   <ul>
                     <li>
-                      <a href="#" class="flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100">
+                      <%= link_to admin_employees_path, 
+                            class: "flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100",
+                            data: { turbo: false } do %>
                         <div class="flex items-center">
                           <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -91,10 +93,12 @@
                           </svg>
                           Lista de Colaboradores
                         </div>
-                        </a>
+                      <% end %>
                     </li>
                     <li>
-                      <a href="#" class="flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100">
+                      <%= link_to admin_employee_groups_path, 
+                            class: "flex items-center h-8 justify-between items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100",
+                            data: { turbo: false } do %>
                         <div class="flex items-center">
                           <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -102,9 +106,9 @@
                             <line x1="20" y1="8" x2="20" y2="14"></line>
                             <line x1="23" y1="11" x2="17" y2="11"></line>
                           </svg>
-                          Adicionar Colaborador
+                          Grupos de Colaboradores
                         </div>
-                        </a>
+                      <% end %>
                     </li>
                   </ul>
                 </div>

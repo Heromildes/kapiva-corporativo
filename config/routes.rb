@@ -1,4 +1,13 @@
 Rails.application.routes.draw do
+  namespace :admin do
+    resources :employees
+    resources :employee_groups do
+      member do
+        post :add_employee
+        delete :remove_employee
+      end
+    end
+  end
   devise_for :users
   get "home/index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

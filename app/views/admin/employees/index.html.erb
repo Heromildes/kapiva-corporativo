@@ -1,0 +1,137 @@
+<main class="main-content w-full px-[var(--margin-x)] pb-8">
+  <div class="flex items-center justify-between py-5 lg:py-6">
+    <div class="flex items-center space-x-1">
+      <h2 class="text-xl font-medium text-slate-700 line-clamp-1 dark:text-navy-50 lg:text-2xl">
+        Lista de Colaboradores
+      </h2>
+    </div>
+
+    <div class="flex items-center space-x-2">
+      <label class="relative hidden sm:flex">
+        <%= form_with url: admin_employees_path, method: :get, local: true, data: { turbo: false } do |f| %>
+          <%= text_field_tag :search, params[:search], 
+                placeholder: "Buscar colaboradores...", 
+                class: "form-input peer h-9 w-full rounded-full border border-slate-300 bg-transparent px-3 py-2 pl-9 text-xs+ placeholder:text-slate-400/70 hover:border-slate-400 focus:border-primary dark:border-navy-450 dark:hover:border-navy-400 dark:focus:border-accent",
+                type: "text",
+                onkeydown: "if(event.key === 'Enter') { this.form.submit(); }" %>
+          <span class="pointer-events-none absolute left-0 top-0 flex h-9 w-10 items-center justify-center text-slate-400 peer-focus:text-primary dark:text-navy-300 dark:peer-focus:text-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 transition-colors duration-200" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M3.316 13.781l.73-.171-.73.171zm0-5.457l.73.171-.73-.171zm15.473 0l.73-.171-.73.171zm0 5.457l.73.171-.73-.171zm-5.008 5.008l-.171-.73.171.73zm-5.457 0l-.171.73.171-.73zm0-15.473l-.171-.73.171.73zm5.457 0l.171-.73-.171.73zM20.47 21.53a.75.75 0 101.06-1.06l-1.06 1.06zM4.046 13.61a11.198 11.198 0 010-5.115l-1.46-.342a12.698 12.698 0 000 5.8l1.46-.343zm14.013-5.115a11.196 11.196 0 010 5.115l1.46.342a12.698 12.698 0 000-5.8l-1.46.343zm-4.45 9.564a11.196 11.196 0 01-5.114 0l-.342 1.46c1.907.448 3.892.448 5.8 0l-.343-1.46zM8.496 4.046a11.198 11.198 0 015.115 0l.342-1.46a12.698 12.698 0 00-5.8 0l.343 1.46zm0 14.013a5.97 5.97 0 01-4.45-4.45l-1.46.343a7.47 7.47 0 005.568 5.568l.342-1.46zm5.457 1.46a7.47 7.47 0 005.568-5.567l-1.46-.342a5.97 5.97 0 01-4.45 4.45l.342 1.46zM13.61 4.046a5.97 5.97 0 014.45 4.45l1.46-.343a7.47 7.47 0 00-5.568-5.567l-.342 1.46zm-5.457-1.46a7.47 7.47 0 00-5.567 5.567l1.46.342a5.97 5.97 0 014.45-4.45l-.343-1.46zm8.652 15.28l3.665 3.664 1.06-1.06-3.665-3.665-1.06 1.06z"></path>
+            </svg>
+          </span>
+        <% end %>
+      </label>
+      
+      <%= link_to new_admin_employee_path, 
+            class: "btn space-x-2 bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90",
+            data: { turbo: false } do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-5" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v16m8-8H4"/>
+        </svg>
+        <span>Adicionar colaborador</span>
+      <% end %>
+    </div>
+  </div>
+  
+  <% if @employees.any? %>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <% @employees.each do |employee| %>
+        <% 
+          employee_groups = employee.employee_groups
+        %>
+        <div class="card p-6">
+          <div class="flex items-start justify-between">
+            <div class="flex items-start space-x-3 flex-1">
+              <div class="avatar size-12">
+                <%= image_tag 'avatar.jpeg', alt: "avatar", class: "mask is-squircle" %>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-semibold text-slate-700 dark:text-navy-100">
+                  <%= employee.name || 'Sem nome' %>
+                </h3>
+                <p class="text-xs+ text-slate-600 dark:text-navy-300 mt-1">
+                  <%= employee.email %>
+                </p>
+                <div class="mt-2 flex flex-wrap gap-1">
+                  <% if employee_groups.any? %>
+                    <% employee_groups.each do |group| %>
+                      <span class="badge bg-info/10 text-info text-xs rounded-full">
+                        <%= group.name %>
+                      </span>
+                    <% end %>
+                  <% else %>
+                    <span class="badge bg-error/10 text-error text-xs rounded-full">
+                      Sem grupo
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex items-center justify-between pt-4 border-t border-slate-200 dark:border-navy-500">
+            <span class="text-xs text-slate-500 dark:text-navy-400">
+              <%= employee.created_at.strftime("%d/%m/%Y") %>
+            </span>
+            <div x-data="usePopper({ placement: 'bottom-end', offset: 4 })" @click.outside="isShowPopper && (isShowPopper = false)" class="inline-flex">
+              <button x-ref="popperRef" @click="isShowPopper = !isShowPopper" class="tag bg-success py-1 px-1.5 text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90">
+                <span>Opções</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4 transition-transform duration-200" :class="isShowPopper && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+              <div x-ref="popperRoot" class="popper-root" :class="isShowPopper && 'show'" style="position: absolute; z-index: 10;">
+                <div class="popper-box rounded-md border border-slate-150 bg-white py-1.5 font-inter dark:border-navy-500 dark:bg-navy-700">
+                  <ul>
+                    <li>
+                      <a href="<%= edit_admin_employee_path(employee) %>"
+                         data-turbo="false"
+                         class="flex h-8 items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100"
+                         @click="isShowPopper = false">
+                        Editar
+                      </a>
+                    </li>
+                    <li>
+                      <%= form_with url: admin_employee_path(employee), 
+                          method: :delete,
+                          data: { turbo: false },
+                          html: { 
+                            class: "w-full",
+                            onsubmit: "return confirm('Tem certeza que deseja excluir este colaborador? Esta ação não pode ser desfeita.');"
+                          } do |f| %>
+                        <button type="submit"
+                                class="flex h-8 w-full items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100"
+                                @click="isShowPopper = false">
+                          Excluir
+                        </button>
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="card bg-white dark:bg-navy-750 p-4 sm:p-5">
+      <div class="flex flex-col items-center justify-center text-center" style="height: 220px;">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-16 text-slate-400 dark:text-navy-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <p class="mt-4 text-lg font-semibold text-slate-700 dark:text-navy-100">
+          Nenhum colaborador cadastrado
+        </p>
+        <p class="mt-2 text-sm text-slate-600 dark:text-navy-300">
+          Comece adicionando seu primeiro colaborador
+        </p>
+        <%= link_to new_admin_employee_path, 
+              class: "btn mt-4 bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90",
+              data: { turbo: false } do %>
+          Adicionar colaborador
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</main>

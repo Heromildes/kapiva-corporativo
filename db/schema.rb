@@ -10,9 +10,30 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_08_104025) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_08_122227) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "employee_group_employees", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "employee_group_id", null: false
+    t.bigint "employee_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_group_id", "employee_id"], name: "idx_on_employee_group_id_employee_id_e5f78bfea6", unique: true
+    t.index ["employee_group_id"], name: "index_employee_group_employees_on_employee_group_id"
+    t.index ["employee_id"], name: "index_employee_group_employees_on_employee_id"
+  end
+
+  create_table "employee_groups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "invite_token"
+    t.string "name"
+    t.bigint "owner_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invite_token"], name: "index_employee_groups_on_invite_token", unique: true
+    t.index ["owner_id"], name: "index_employee_groups_on_owner_id"
+  end
 
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -23,9 +44,14 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_104025) do
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
+    t.integer "role", default: 0
     t.datetime "updated_at", null: false
     t.integer "user_type", default: 1
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "employee_group_employees", "employee_groups"
+  add_foreign_key "employee_group_employees", "users", column: "employee_id"
+  add_foreign_key "employee_groups", "users", column: "owner_id"
 end
