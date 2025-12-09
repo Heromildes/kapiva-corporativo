@@ -4,7 +4,7 @@ module Employee
   class TrailsController < ApplicationController
     before_action :authenticate_user!
     before_action :ensure_employee
-    before_action :set_trail, only: [:show, :show_summary, :show_exercise]
+    before_action :set_trail, only: [:show, :show_summary, :show_exercise, :generate_point_explanation, :save_exercise_result]
 
     def index
       # Buscar trilhas compartilhadas diretamente com o employee
@@ -72,6 +72,12 @@ module Employee
         redirect_to employee_trail_path(@trail), alert: 'Explicação não encontrada.'
         return
       end
+
+      # Carregar explicações de pontos já geradas por este employee
+      @point_explanations = {}
+      @topic_summary.topic_point_explanations.where(user: current_user).each do |explanation|
+        @point_explanations[explanation.ponto] = explanation.explicacao
+      end
     end
 
     def show_exercise
@@ -87,6 +93,121 @@ module Employee
       unless @topic_exercise
         redirect_to employee_trail_path(@trail), alert: 'Exercícios não encontrados.'
         return
+      end
+
+      # Verificar se já existe uma tentativa (primeira tentativa já foi salva)
+      @existing_attempt = @topic_exercise.topic_exercise_attempts.find_by(user: current_user)
+    end
+
+    def save_exercise_result
+      # Verificar se o employee tem acesso a esta trilha
+      unless has_access_to_trail?(@trail)
+        render json: { success: false, error: 'Acesso negado.' }, status: :forbidden
+        return
+      end
+
+      topic_uid = params[:topic_uid]
+      @topic_exercise = @trail.topic_exercises.find_by(topic_uid: topic_uid)
+      
+      unless @topic_exercise
+        render json: { success: false, error: 'Exercício não encontrado.' }, status: :not_found
+        return
+      end
+
+      # Verificar se já existe uma tentativa (apenas a primeira é salva)
+      existing_attempt = @topic_exercise.topic_exercise_attempts.find_by(user: current_user)
+      if existing_attempt
+        render json: { success: false, error: 'Tentativa já registrada. Apenas a primeira tentativa é salva.' }, status: :unprocessable_entity
+        return
+      end
+
+      # Parâmetros da tentativa
+      score = params[:score].to_i
+      correct_answers = params[:correct_answers].to_i
+      wrong_answers = params[:wrong_answers].to_i
+      total_questions = params[:total_questions].to_i
+      user_answers = params[:user_answers] || {}
+
+      # Criar a tentativa
+      attempt = @topic_exercise.topic_exercise_attempts.create!(
+        user: current_user,
+        score: score,
+        correct_answers: correct_answers,
+        wrong_answers: wrong_answers,
+        total_questions: total_questions,
+        user_answers: user_answers
+      )
+
+      render json: { success: true, attempt: attempt }
+    rescue ActiveRecord::RecordInvalid => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    rescue => e
+      Rails.logger.error "[Employee::TrailsController#save_exercise_result] Erro: #{e.message}"
+      render json: { success: false, error: 'Erro ao salvar resultado.' }, status: :internal_server_error
+    end
+
+    def generate_point_explanation
+      # Verificar se o employee tem acesso a esta trilha
+      unless has_access_to_trail?(@trail)
+        render json: { success: false, error: 'Acesso negado.' }, status: :forbidden
+        return
+      end
+
+      topic_uid = params[:topic_uid]
+      ponto = params[:ponto]
+      contexto = params[:contexto] || ''
+      
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      unless @topic_summary
+        render json: { success: false, error: 'Explicação não encontrada.' }, status: :not_found
+        return
+      end
+
+      # Verificar se já existe uma explicação gerada por este employee para este ponto
+      existing_explanation = @topic_summary.topic_point_explanations.find_by(user: current_user, ponto: ponto)
+      if existing_explanation
+        render json: { 
+          success: true, 
+          explicacao: existing_explanation.explicacao
+        }
+        return
+      end
+
+      # Gerar explicação sobre o ponto específico
+      service = GenerateTopicSummary.new(
+        subject: @topic_summary.subject,
+        content: "#{@topic_summary.content} - #{ponto}",
+        size: 'curto',
+        observations: "Explique detalhadamente sobre: #{ponto}. Contexto: #{contexto}",
+        timeout: 90
+      )
+
+      result = service.call
+
+      if result[:success] && result[:result]['conteudo']&.first
+        # Retorna apenas a primeira explicação do resultado
+        explicacao = result[:result]['conteudo'].find { |item| item['tipo'] == 'explicacao' }
+        if explicacao
+          # Salvar a explicação para este employee
+          point_explanation = @topic_summary.topic_point_explanations.create!(
+            user: current_user,
+            ponto: ponto,
+            explicacao: {
+              titulo: explicacao['titulo'] || ponto,
+              texto: explicacao['texto'],
+              pontos: explicacao['pontos'] || []
+            }
+          )
+
+          render json: { 
+            success: true, 
+            explicacao: point_explanation.explicacao
+          }
+        else
+          render json: { success: false, error: 'Não foi possível gerar a explicação.' }
+        end
+      else
+        render json: { success: false, error: result[:error] || 'Erro ao gerar explicação.' }
       end
     end
 

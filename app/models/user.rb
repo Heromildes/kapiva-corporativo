@@ -28,6 +28,8 @@ class User < ApplicationRecord
   has_many :trail_employees, class_name: 'TrailEmployee', foreign_key: 'employee_id', dependent: :destroy
   has_many :trails, through: :trail_employees, source: :trail
   has_many :trail_dones, dependent: :destroy
+  has_many :topic_point_explanations, dependent: :destroy
+  has_many :topic_exercise_attempts, dependent: :destroy
 
   # Métodos auxiliares
   def admin?

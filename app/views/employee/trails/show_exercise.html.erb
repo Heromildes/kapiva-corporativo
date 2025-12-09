@@ -523,6 +523,7 @@
 
   let questions = [];
   let currentSlideIndex = 0; // Índice do slide atual (0-based)
+  let hasExistingAttempt = <%= @existing_attempt.present? ? 'true' : 'false' %>; // Verifica se já existe uma tentativa
 
   // Validate and prepare content
   if (!content) {
@@ -738,8 +739,50 @@
     }
   }
 
-  function renderResult(container = null) {
+  async function renderResult(container = null) {
     const result = calculateResult();
+    
+    // Coletar todas as respostas do usuário
+    const userAnswers = {};
+    questions.forEach((question, index) => {
+      if (question.respondido && question.respostaSelecionada !== undefined) {
+        userAnswers[index] = question.respostaSelecionada;
+      }
+    });
+    
+    // Salvar resultado apenas na primeira tentativa
+    if (!hasExistingAttempt) {
+      try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const url = '<%= save_exercise_result_employee_trail_path(@trail) %>?topic_uid=<%= @topic_exercise.topic_uid %>';
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken,
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            score: result.percentage,
+            correct_answers: result.correct,
+            wrong_answers: result.wrong,
+            total_questions: result.total,
+            user_answers: userAnswers
+          })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          hasExistingAttempt = true; // Marca que já foi salvo
+          console.log('Resultado salvo com sucesso');
+        } else {
+          console.error('Erro ao salvar resultado:', data.error);
+        }
+      } catch (error) {
+        console.error('Erro ao salvar resultado:', error);
+      }
+    }
     
     const messageDiv = document.createElement('div');
     messageDiv.className = 'message';

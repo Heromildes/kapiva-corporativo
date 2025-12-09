@@ -1,6 +1,7 @@
 class TopicSummary < ApplicationRecord
   belongs_to :trail
   belongs_to :owner, class_name: 'User'
+  has_many :topic_point_explanations, dependent: :destroy
 
   validates :topic_uid, presence: true
   validates :trail_id, uniqueness: { scope: :topic_uid, message: "já existe uma explicação para este tópico nesta trilha" }

@@ -536,6 +536,23 @@
   let originalSlideIndex = 0;
   let contentData = null; // Store the content array separately
   let generatedPointExplanations = {}; // Armazena explicações de pontos já geradas { ponto: message }
+  
+  // Carregar explicações de pontos já geradas pelo employee
+  <% if @point_explanations.present? %>
+    const preloadedPointExplanations = <%= @point_explanations.to_json.html_safe %>;
+    Object.keys(preloadedPointExplanations).forEach(ponto => {
+      const explicacao = preloadedPointExplanations[ponto];
+      generatedPointExplanations[ponto] = {
+        tipo: 'explicacao',
+        titulo: explicacao.titulo || ponto,
+        texto: explicacao.texto,
+        pontos: [],
+        loading: false,
+        isPointExplanation: true,
+        pontoKey: ponto
+      };
+    });
+  <% end %>
 
   // Validate and prepare content
   if (!content) {
@@ -923,8 +940,98 @@
       return;
     }
 
-    // Employee não pode gerar explicações de pontos, apenas visualizar as já geradas
-    alert('Explicação para este ponto ainda não foi gerada. Entre em contato com o administrador.');
+    originalSlideIndex = currentSlideIndex;
+    exploringPoint = true;
+
+    // Mostra mensagem de digitando no slide atual (não renderiza novo slide ainda)
+    let currentSlide = chatMessages.querySelector('.message-slide.active');
+    let messageContent = null;
+    
+    if (currentSlide) {
+      // Procura o message-content dentro do .message dentro do slide
+      const messageDiv = currentSlide.querySelector('.message');
+      messageContent = messageDiv ? messageDiv.querySelector('.message-content') : currentSlide.querySelector('.message-content');
+      if (messageContent) {
+        // Remove mensagem de digitando anterior se existir
+        removeTypingMessage(messageContent);
+        showTypingMessage(messageContent);
+      }
+    }
+
+    // Cria mensagem de loading para armazenar
+    const loadingMessage = {
+      tipo: 'explicacao',
+      titulo: ponto,
+      texto: '',
+      pontos: [],
+      loading: true,
+      isPointExplanation: true,
+      pontoKey: ponto // Armazena a chave do ponto
+    };
+    messages.push(loadingMessage);
+
+    try {
+      const message = messages[messageIndex];
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const url = '<%= generate_point_explanation_employee_trail_path(@trail) %>?topic_uid=<%= @topic_summary.topic_uid %>';
+      
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          ponto: ponto,
+          contexto: message.texto
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        const pointExplanation = {
+          tipo: 'explicacao',
+          titulo: data.explicacao.titulo,
+          texto: data.explicacao.texto,
+          pontos: [], // Não mostra pontos em explicações geradas a partir de pontos
+          loading: false,
+          isPointExplanation: true, // Flag para indicar que é uma explicação de ponto
+          pontoKey: ponto // Armazena a chave do ponto
+        };
+        
+        // Armazena a explicação gerada
+        generatedPointExplanations[ponto] = pointExplanation;
+        messages[messages.length - 1] = pointExplanation;
+      } else {
+        const errorExplanation = {
+          tipo: 'explicacao',
+          titulo: ponto,
+          texto: '<p style="color: #ef4444;">Erro ao gerar explicação: ' + (data.error || 'Erro desconhecido') + '</p>',
+          pontos: [],
+          loading: false,
+          isPointExplanation: true,
+          pontoKey: ponto
+        };
+        messages[messages.length - 1] = errorExplanation;
+      }
+    } catch (error) {
+      console.error('Erro ao gerar explicação de ponto:', error);
+      const errorExplanation = {
+        tipo: 'explicacao',
+        titulo: ponto,
+        texto: '<p style="color: #ef4444;">Erro ao gerar explicação. Tente novamente.</p>',
+        pontos: [],
+        loading: false,
+        isPointExplanation: true,
+        pontoKey: ponto
+      };
+      messages[messages.length - 1] = errorExplanation;
+    }
+
+    // Renderiza a explicação gerada
+    renderPointExplanation(messages[messages.length - 1]);
   }
 
   function renderPointExplanation(message) {

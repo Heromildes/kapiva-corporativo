@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_08_214636) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_08_235216) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,6 +43,21 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_214636) do
     t.index ["trail_id"], name: "index_topic_attachments_on_trail_id"
   end
 
+  create_table "topic_exercise_attempts", force: :cascade do |t|
+    t.integer "correct_answers"
+    t.datetime "created_at", null: false
+    t.integer "score"
+    t.bigint "topic_exercise_id", null: false
+    t.integer "total_questions"
+    t.datetime "updated_at", null: false
+    t.jsonb "user_answers", default: {}
+    t.bigint "user_id", null: false
+    t.integer "wrong_answers"
+    t.index ["topic_exercise_id", "user_id"], name: "index_topic_exercise_attempts_unique", unique: true
+    t.index ["topic_exercise_id"], name: "index_topic_exercise_attempts_on_topic_exercise_id"
+    t.index ["user_id"], name: "index_topic_exercise_attempts_on_user_id"
+  end
+
   create_table "topic_exercises", force: :cascade do |t|
     t.string "content"
     t.datetime "created_at", null: false
@@ -55,6 +70,18 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_214636) do
     t.index ["owner_id"], name: "index_topic_exercises_on_owner_id"
     t.index ["trail_id", "topic_uid"], name: "index_topic_exercises_on_trail_id_and_topic_uid", unique: true
     t.index ["trail_id"], name: "index_topic_exercises_on_trail_id"
+  end
+
+  create_table "topic_point_explanations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "explicacao", default: {}
+    t.string "ponto", null: false
+    t.bigint "topic_summary_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["topic_summary_id", "user_id", "ponto"], name: "index_topic_point_explanations_unique", unique: true
+    t.index ["topic_summary_id"], name: "index_topic_point_explanations_on_topic_summary_id"
+    t.index ["user_id"], name: "index_topic_point_explanations_on_user_id"
   end
 
   create_table "topic_summaries", force: :cascade do |t|
@@ -134,8 +161,12 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_214636) do
   add_foreign_key "employee_group_employees", "users", column: "employee_id"
   add_foreign_key "employee_groups", "users", column: "owner_id"
   add_foreign_key "topic_attachments", "trails"
+  add_foreign_key "topic_exercise_attempts", "topic_exercises"
+  add_foreign_key "topic_exercise_attempts", "users"
   add_foreign_key "topic_exercises", "trails"
   add_foreign_key "topic_exercises", "users", column: "owner_id"
+  add_foreign_key "topic_point_explanations", "topic_summaries"
+  add_foreign_key "topic_point_explanations", "users"
   add_foreign_key "topic_summaries", "trails"
   add_foreign_key "topic_summaries", "users", column: "owner_id"
   add_foreign_key "trail_dones", "users"
