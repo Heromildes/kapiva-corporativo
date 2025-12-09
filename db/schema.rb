@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_08_235216) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_09_102016) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -100,6 +100,19 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_235216) do
     t.index ["trail_id"], name: "index_topic_summaries_on_trail_id"
   end
 
+  create_table "topic_summary_attempts", force: :cascade do |t|
+    t.integer "correct_answers"
+    t.datetime "created_at", null: false
+    t.bigint "topic_summary_id", null: false
+    t.integer "total_questions"
+    t.datetime "updated_at", null: false
+    t.jsonb "user_answers", default: {}
+    t.bigint "user_id", null: false
+    t.index ["topic_summary_id", "user_id"], name: "index_topic_summary_attempts_unique", unique: true
+    t.index ["topic_summary_id"], name: "index_topic_summary_attempts_on_topic_summary_id"
+    t.index ["user_id"], name: "index_topic_summary_attempts_on_user_id"
+  end
+
   create_table "trail_dones", force: :cascade do |t|
     t.string "code"
     t.datetime "created_at", null: false
@@ -145,6 +158,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_235216) do
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
+    t.integer "experience", default: 0, null: false
     t.string "name"
     t.string "phone"
     t.datetime "remember_created_at"
@@ -169,6 +183,8 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_08_235216) do
   add_foreign_key "topic_point_explanations", "users"
   add_foreign_key "topic_summaries", "trails"
   add_foreign_key "topic_summaries", "users", column: "owner_id"
+  add_foreign_key "topic_summary_attempts", "topic_summaries"
+  add_foreign_key "topic_summary_attempts", "users"
   add_foreign_key "trail_dones", "users"
   add_foreign_key "trail_employee_groups", "employee_groups"
   add_foreign_key "trail_employee_groups", "trails"

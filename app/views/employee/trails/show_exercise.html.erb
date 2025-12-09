@@ -751,6 +751,7 @@
     });
     
     // Salvar resultado apenas na primeira tentativa
+    let pontosGanhos = 0;
     if (!hasExistingAttempt) {
       try {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -775,7 +776,8 @@
         const data = await response.json();
         if (data.success) {
           hasExistingAttempt = true; // Marca que já foi salvo
-          console.log('Resultado salvo com sucesso');
+          pontosGanhos = data.xp_gained || 0;
+          console.log('Resultado salvo com sucesso. Pontos ganhos:', pontosGanhos);
         } else {
           console.error('Erro ao salvar resultado:', data.error);
         }
@@ -796,6 +798,14 @@
     
     const resultDiv = document.createElement('div');
     resultDiv.className = 'result-screen';
+    let pontosHtml = '';
+    if (pontosGanhos > 0) {
+      pontosHtml = `<div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 10px; border: 2px solid #f59e0b;">
+        <p style="margin: 0; font-size: 16px; font-weight: 600; color: #92400e; text-align: center;">
+          ✨ Você ganhou ${pontosGanhos} pontos!
+        </p>
+      </div>`;
+    }
     resultDiv.innerHTML = `
       <h3>Resultado Final 🎉</h3>
       <div class="result-percentage">${result.percentage}%</div>
@@ -813,6 +823,7 @@
           <div class="result-stat-label">Total</div>
         </div>
       </div>
+      ${pontosHtml}
       <a href="<%= employee_trail_path(@trail) %>" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; margin-top: 20px;">
         <span>Voltar para a trilha</span>
       </a>

@@ -30,6 +30,7 @@ class User < ApplicationRecord
   has_many :trail_dones, dependent: :destroy
   has_many :topic_point_explanations, dependent: :destroy
   has_many :topic_exercise_attempts, dependent: :destroy
+  has_many :topic_summary_attempts, dependent: :destroy
 
   # Métodos auxiliares
   def admin?
@@ -38,5 +39,11 @@ class User < ApplicationRecord
 
   def employee?
     user_type == 'employee'
+  end
+
+  # Ganha experiência (apenas para employees)
+  def add_experience(amount)
+    return unless employee?
+    increment!(:experience, amount)
   end
 end

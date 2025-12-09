@@ -146,6 +146,36 @@ class HomeController < ApplicationController
           progresso: 25
         }
       ]
+    else
+      # Employee dashboard
+      # Calcular progresso de nível
+      compute_level_progress
     end
+  end
+
+  private
+
+  def compute_level_progress
+    xp = current_user.experience || 0
+
+    # Função que retorna o XP total necessário para atingir o level x
+    # xp_for_level(1) deve dar 0, xp_for_level(2) 100, xp_for_level(3) 200, etc
+    def xp_for_level(x)
+      (50.0 / 3) * (x**3 - 6*x**2 + 17*x - 12)
+    end
+
+    # Descobre qual é o level atual
+    level = 1
+    while xp >= xp_for_level(level + 1)
+      level += 1
+    end
+
+    @current_level      = level
+    @xp_current_level  = xp_for_level(level).to_i
+    @xp_next_level     = xp_for_level(level + 1).to_i
+    @xp_into_level     = xp - @xp_current_level
+    @xp_to_next_level  = @xp_next_level - @xp_current_level
+    # percentual (0..100) para a barra
+    @level_progress    = @xp_to_next_level > 0 ? ((@xp_into_level.to_f / @xp_to_next_level) * 100).round : 0
   end
 end

@@ -536,6 +536,7 @@
   let originalSlideIndex = 0;
   let contentData = null; // Store the content array separately
   let generatedPointExplanations = {}; // Armazena explicações de pontos já geradas { ponto: message }
+  let hasExistingAttempt = <%= @existing_attempt.present? ? 'true' : 'false' %>; // Verifica se já existe uma tentativa
   
   // Carregar explicações de pontos já geradas pelo employee
   <% if @point_explanations.present? %>
@@ -572,7 +573,7 @@
     return;
   }
 
-  function init() {
+  async function init() {
     console.log('Initializing chatbot with contentData:', contentData);
     if (contentData && contentData.length > 0) {
       console.log('First item:', contentData[0]);
@@ -588,7 +589,7 @@
         });
         currentSlideIndex = 0; // Começa no primeiro slide
         renderProgressIndicators();
-        renderCurrentSlide();
+        await renderCurrentSlide();
       } else {
         console.error('First item is not an explicacao:', contentData[0]);
         chatMessages.innerHTML = '<div class="message"><div class="message-content"><p style="color: #ef4444;">Erro: Conteúdo inválido. Primeiro item deve ser uma explicação.</p></div></div>';
@@ -618,7 +619,7 @@
     }
   }
 
-  function renderCurrentSlide() {
+  async function renderCurrentSlide() {
     chatMessages.innerHTML = '';
     
     // Filtra apenas mensagens do conteúdo principal (não explicações de pontos)
@@ -633,9 +634,9 @@
       
       if (message.tipo === 'explicacao') {
         const isFirstSlide = currentSlideIndex === 0;
-        renderExplicacao(message, currentSlideIndex, true, isLastMessage, slideDiv, isFirstSlide);
+        await renderExplicacao(message, currentSlideIndex, true, isLastMessage, slideDiv, isFirstSlide);
       } else if (message.tipo === 'exercicio') {
-        renderExercicio(message, currentSlideIndex, isLastMessage, slideDiv);
+        await renderExercicio(message, currentSlideIndex, isLastMessage, slideDiv);
       }
       
       chatMessages.appendChild(slideDiv);
@@ -644,7 +645,7 @@
     renderProgressIndicators();
   }
 
-  function renderExplicacao(message, index, showPontos = true, isLastMessage = false, container = null, isFirstSlide = false) {
+  async function renderExplicacao(message, index, showPontos = true, isLastMessage = false, container = null, isFirstSlide = false) {
     const messageDiv = document.createElement('div');
     messageDiv.className = 'message';
     
@@ -714,11 +715,22 @@
       // Mensagem do conteúdo principal
       if (isLastMessage) {
         // Última mensagem do conteúdo principal
+        // Salvar resultado apenas na primeira tentativa e obter pontos ganhos
+        let pontosGanhos = 0;
+        if (!hasExistingAttempt) {
+          pontosGanhos = await saveSummaryResult();
+        }
+        
         const completionDiv = document.createElement('div');
         completionDiv.className = 'completion-message';
+        let pontosHtml = '';
+        if (pontosGanhos > 0) {
+          pontosHtml = `<p style="margin-top: 12px; font-size: 15px; font-weight: 600; color: #22c55e;">✨ Você ganhou ${pontosGanhos} pontos!</p>`;
+        }
         completionDiv.innerHTML = `
           <p>Você completou este conteúdo! 🎉</p>
-          <a href="<%= employee_trail_path(@trail) %>" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 500;">
+          ${pontosHtml}
+          <a href="<%= employee_trail_path(@trail) %>" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 500; margin-top: 12px;">
             <span>Voltar para a trilha</span>
           </a>
         `;
@@ -753,7 +765,7 @@
     }
   }
 
-  function renderExercicio(message, index, isLastMessage = false, container = null) {
+  async function renderExercicio(message, index, isLastMessage = false, container = null) {
     const messageDiv = document.createElement('div');
     messageDiv.className = 'message exercicio';
     
@@ -812,11 +824,22 @@
       
       // Se for a última mensagem, mostra mensagem de conclusão após responder
       if (isLastMessage) {
+        // Salvar resultado apenas na primeira tentativa e obter pontos ganhos
+        let pontosGanhos = 0;
+        if (!hasExistingAttempt) {
+          pontosGanhos = await saveSummaryResult();
+        }
+        
         const completionDiv = document.createElement('div');
         completionDiv.className = 'completion-message';
+        let pontosHtml = '';
+        if (pontosGanhos > 0) {
+          pontosHtml = `<p style="margin-top: 12px; font-size: 15px; font-weight: 600; color: #22c55e;">✨ Você ganhou ${pontosGanhos} pontos!</p>`;
+        }
         completionDiv.innerHTML = `
           <p>Você completou este conteúdo! 🎉</p>
-          <a href="<%= employee_trail_path(@trail) %>" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 500;">
+          ${pontosHtml}
+          <a href="<%= employee_trail_path(@trail) %>" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 500; margin-top: 12px;">
             <span>Voltar para a trilha</span>
           </a>
         `;
@@ -872,13 +895,13 @@
     }
   }
 
-  function continueChat() {
+  async function continueChat() {
     // Se estiver explorando um ponto, volta ao conteúdo principal
     if (exploringPoint) {
       exploringPoint = false;
       // Remove as mensagens de exploração de ponto
       messages = messages.filter(msg => !msg.isPointExplanation);
-      renderCurrentSlide();
+      await renderCurrentSlide();
       return;
     }
     
@@ -891,7 +914,7 @@
     
     // Mostra mensagem de digitando no slide atual
     // Usa um pequeno delay para garantir que o DOM está atualizado
-    setTimeout(() => {
+    setTimeout(async () => {
       const currentSlide = chatMessages.querySelector('.message-slide.active');
       
       if (currentSlide) {
@@ -905,9 +928,9 @@
           showTypingMessage(messageContent);
           
           // Após 2 segundos, avança para o próximo slide
-          setTimeout(() => {
+          setTimeout(async () => {
             currentSlideIndex++;
-            renderCurrentSlide();
+            await renderCurrentSlide();
           }, 2000);
           return;
         }
@@ -915,11 +938,11 @@
       
       // Se não encontrou o elemento, avança imediatamente (fallback)
       currentSlideIndex++;
-      renderCurrentSlide();
+      await renderCurrentSlide();
     }, 10);
   }
 
-  function selectAnswer(slideIndex, answerIndex) {
+  async function selectAnswer(slideIndex, answerIndex) {
     // Encontra a mensagem no array principal usando o índice do slide
     const mainMessages = messages.filter(msg => !msg.isPointExplanation);
     const message = mainMessages[slideIndex];
@@ -927,7 +950,7 @@
 
     message.respostaSelecionada = answerIndex;
     message.respondido = true;
-    renderCurrentSlide(); // Re-renderiza o slide atual
+    await renderCurrentSlide(); // Re-renderiza o slide atual
   }
 
   async function explorePoint(ponto, messageIndex) {
@@ -1046,6 +1069,58 @@
     setTimeout(() => {
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }, 100);
+  }
+
+  async function saveSummaryResult() {
+    // Calcular resultado dos exercícios
+    const mainMessages = messages.filter(msg => !msg.isPointExplanation && msg.tipo === 'exercicio');
+    let correct = 0;
+    let total = 0;
+    const userAnswers = {};
+
+    mainMessages.forEach((message, index) => {
+      if (message.respondido) {
+        total++;
+        if (message.respostaSelecionada === message.resposta_correta) {
+          correct++;
+        }
+        userAnswers[index] = message.respostaSelecionada;
+      }
+    });
+
+    if (total === 0) return 0; // Não há exercícios para salvar, retorna 0 pontos
+
+    try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const url = '<%= save_summary_result_employee_trail_path(@trail) %>?topic_uid=<%= @topic_summary.topic_uid %>';
+      
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          correct_answers: correct,
+          total_questions: total,
+          user_answers: userAnswers
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        hasExistingAttempt = true; // Marca que já foi salvo
+        console.log('Resultado salvo com sucesso. Pontos ganhos:', data.xp_gained);
+        return data.xp_gained || 0;
+      } else {
+        console.error('Erro ao salvar resultado:', data.error);
+        return 0;
+      }
+    } catch (error) {
+      console.error('Erro ao salvar resultado:', error);
+      return 0;
+    }
   }
 
   window.continueChat = continueChat;

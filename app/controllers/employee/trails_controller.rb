@@ -4,7 +4,7 @@ module Employee
   class TrailsController < ApplicationController
     before_action :authenticate_user!
     before_action :ensure_employee
-    before_action :set_trail, only: [:show, :show_summary, :show_exercise, :generate_point_explanation, :save_exercise_result]
+    before_action :set_trail, only: [:show, :show_summary, :show_exercise, :generate_point_explanation, :save_exercise_result, :save_summary_result]
 
     def index
       # Buscar trilhas compartilhadas diretamente com o employee
@@ -18,6 +18,9 @@ module Employee
       
       # Combinar e remover duplicatas
       @trails = (direct_trails + group_trails).uniq.sort_by(&:created_at).reverse
+      
+      # Calcular progresso de nível
+      compute_level_progress
     end
 
     def show
@@ -78,6 +81,9 @@ module Employee
       @topic_summary.topic_point_explanations.where(user: current_user).each do |explanation|
         @point_explanations[explanation.ponto] = explanation.explicacao
       end
+
+      # Verificar se já existe uma tentativa (primeira tentativa já foi salva)
+      @existing_attempt = @topic_summary.topic_summary_attempts.find_by(user: current_user)
     end
 
     def show_exercise
@@ -138,7 +144,12 @@ module Employee
         user_answers: user_answers
       )
 
-      render json: { success: true, attempt: attempt }
+      # Ganhar XP baseado na nota (apenas questões corretas)
+      # XP = número de questões corretas * 10
+      xp_gained = correct_answers * 10
+      current_user.add_experience(xp_gained)
+
+      render json: { success: true, attempt: attempt, xp_gained: xp_gained }
     rescue ActiveRecord::RecordInvalid => e
       render json: { success: false, error: e.message }, status: :unprocessable_entity
     rescue => e
@@ -211,6 +222,54 @@ module Employee
       end
     end
 
+    def save_summary_result
+      # Verificar se o employee tem acesso a esta trilha
+      unless has_access_to_trail?(@trail)
+        render json: { success: false, error: 'Acesso negado.' }, status: :forbidden
+        return
+      end
+
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        render json: { success: false, error: 'Explicação não encontrada.' }, status: :not_found
+        return
+      end
+
+      # Verificar se já existe uma tentativa (apenas a primeira é salva)
+      existing_attempt = @topic_summary.topic_summary_attempts.find_by(user: current_user)
+      if existing_attempt
+        render json: { success: false, error: 'Tentativa já registrada. Apenas a primeira tentativa é salva.' }, status: :unprocessable_entity
+        return
+      end
+
+      # Parâmetros da tentativa
+      correct_answers = params[:correct_answers].to_i
+      total_questions = params[:total_questions].to_i
+      user_answers = params[:user_answers] || {}
+
+      # Criar a tentativa
+      attempt = @topic_summary.topic_summary_attempts.create!(
+        user: current_user,
+        correct_answers: correct_answers,
+        total_questions: total_questions,
+        user_answers: user_answers
+      )
+
+      # Ganhar XP baseado na quantidade de acertos
+      # XP = número de questões corretas * 10
+      xp_gained = correct_answers * 10
+      current_user.add_experience(xp_gained)
+
+      render json: { success: true, attempt: attempt, xp_gained: xp_gained }
+    rescue ActiveRecord::RecordInvalid => e
+      render json: { success: false, error: e.message }, status: :unprocessable_entity
+    rescue => e
+      Rails.logger.error "[Employee::TrailsController#save_summary_result] Erro: #{e.message}"
+      render json: { success: false, error: 'Erro ao salvar resultado.' }, status: :internal_server_error
+    end
+
     private
 
     def ensure_employee
@@ -233,6 +292,30 @@ module Employee
       # Verificar se tem acesso através de grupos
       employee_group_ids = current_user.employee_groups.pluck(:id)
       trail.employee_groups.where(id: employee_group_ids).exists?
+    end
+
+    def compute_level_progress
+      xp = current_user.experience || 0
+
+      # Função que retorna o XP total necessário para atingir o level x
+      # xp_for_level(1) deve dar 0, xp_for_level(2) 100, xp_for_level(3) 200, etc
+      def xp_for_level(x)
+        (50.0 / 3) * (x**3 - 6*x**2 + 17*x - 12)
+      end
+
+      # Descobre qual é o level atual
+      level = 1
+      while xp >= xp_for_level(level + 1)
+        level += 1
+      end
+
+      @current_level      = level
+      @xp_current_level  = xp_for_level(level).to_i
+      @xp_next_level     = xp_for_level(level + 1).to_i
+      @xp_into_level     = xp - @xp_current_level
+      @xp_to_next_level  = @xp_next_level - @xp_current_level
+      # percentual (0..100) para a barra
+      @level_progress    = @xp_to_next_level > 0 ? ((@xp_into_level.to_f / @xp_to_next_level) * 100).round : 0
     end
   end
 end

@@ -39,6 +39,7 @@ Rails.application.routes.draw do
         get 'show_exercise', to: 'trails#show_exercise', as: :show_exercise
         post 'generate_point_explanation', to: 'trails#generate_point_explanation', as: :generate_point_explanation
         post 'save_exercise_result', to: 'trails#save_exercise_result', as: :save_exercise_result
+        post 'save_summary_result', to: 'trails#save_summary_result', as: :save_summary_result
       end
     end
   end
