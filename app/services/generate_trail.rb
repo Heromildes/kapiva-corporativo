@@ -29,7 +29,6 @@ class GenerateTrail < BaseGenerator
          - Um array de tópicos, onde cada tópico possui:
             - Um título
             - Uma categoria (explanation ou exercise)
-            - Pontos (número inteiro, default 0)
 
       Exija que o retorno seja exatamente um objeto JSON com a chave "steps" contendo um array de objetos. Cada objeto representa um passo e deve seguir o formato abaixo:
       {
@@ -44,8 +43,8 @@ class GenerateTrail < BaseGenerator
                 "id": "module_1",
                 "title": "Módulo de Introdução",
                 "topics": [
-                  { "id": "topic_1", "title": "Conceitos básicos", "category": "explanation", "points": 10 },
-                  { "id": "topic_2", "title": "Exercícios práticos", "category": "exercise", "points": 15 }
+                  { "id": "topic_1", "title": "Conceitos básicos", "category": "explanation" },
+                  { "id": "topic_2", "title": "Exercícios práticos", "category": "exercise" }
                 ]
               }
             ]

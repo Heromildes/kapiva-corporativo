@@ -393,7 +393,6 @@ module Admin
             id: "topic_#{Time.now.to_i}",
             title: params[:title] || "Novo Tópico",
             category: params[:category] || "explanation",
-            points: (params[:points] || 0).to_i,
             link: normalize_link(params[:link])
           }.compact
           
@@ -444,7 +443,6 @@ module Admin
           if topic
             topic['title'] = params[:title] if params[:title]
             topic['category'] = params[:category] if params[:category]
-            topic['points'] = params[:points].to_i if params[:points]
             topic['link'] = normalize_link(params[:link]) if params[:link]
             
             # Handle PDF upload if present

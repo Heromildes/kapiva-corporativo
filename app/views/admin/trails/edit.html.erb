@@ -235,7 +235,6 @@
                                   x-text="topic.title"></span>
                           </div>
                           <div style="display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0;">
-                            <span style="font-size: 0.875rem; font-weight: 600; color: #16a34a; white-space: nowrap;" class="dark:text-success-light">+<span x-text="topic.points || 0"></span> pts</span>
                             <button @click="editTopic(step, module, topic)" type="button"
                                     style="width: 1.75rem; height: 1.75rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; background-color: #3b82f6; color: white; border: none; cursor: pointer; transition: all 0.2s;"
                                     onmouseover="this.style.backgroundColor='#2563eb';"
@@ -518,7 +517,6 @@ function trailEditor(id) {
       this.editingTopic = {
         title: '',
         category: 'explanation',
-        points: 0,
         link: ''
       };
       this.showTopicModal = true;
@@ -551,7 +549,6 @@ function trailEditor(id) {
         const formData = new FormData();
         formData.append('title', this.editingTopic.title);
         formData.append('category', this.editingTopic.category);
-        formData.append('points', this.editingTopic.points || 0);
         if (this.editingTopic.link) {
           // Adiciona https:// automaticamente se não tiver protocolo
           let link = this.editingTopic.link.trim();

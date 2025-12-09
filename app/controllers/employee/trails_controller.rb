@@ -43,6 +43,11 @@ module Employee
       
       @completed_topics = Set.new(current_user.trail_dones.where(code: topic_ids).pluck(:code))
       
+      # Calcular progresso geral
+      @total_topics = topic_ids.count
+      @completed_topics_count = @completed_topics.size
+      @progress_percentage = @total_topics > 0 ? ((@completed_topics_count.to_f / @total_topics) * 100).round : 0
+      
       # Mapear summaries e exercises por topic_uid
       @generated_summaries = {}
       @trail.topic_summaries.each do |summary|
@@ -58,6 +63,29 @@ module Employee
       @topic_attachments = {}
       @trail.topic_attachments.each do |attachment|
         @topic_attachments[attachment.topic_uid] = attachment
+      end
+
+      # Carregar pontos ganhos por tópico (apenas para tópicos concluídos)
+      @topic_points = {}
+      @completed_topics.each do |topic_uid|
+        # Buscar pontos de exercício
+        exercise = @generated_exercises[topic_uid]
+        if exercise
+          attempt = exercise.topic_exercise_attempts.find_by(user: current_user)
+          if attempt
+            @topic_points[topic_uid] = attempt.correct_answers * 10
+            next
+          end
+        end
+
+        # Buscar pontos de explicação
+        summary = @generated_summaries[topic_uid]
+        if summary
+          attempt = summary.topic_summary_attempts.find_by(user: current_user)
+          if attempt
+            @topic_points[topic_uid] = attempt.correct_answers * 10
+          end
+        end
       end
     end
 
@@ -148,6 +176,9 @@ module Employee
       # XP = número de questões corretas * 10
       xp_gained = correct_answers * 10
       current_user.add_experience(xp_gained)
+
+      # Marcar tópico como concluído
+      TrailDone.find_or_create_by(user: current_user, code: topic_uid)
 
       render json: { success: true, attempt: attempt, xp_gained: xp_gained }
     rescue ActiveRecord::RecordInvalid => e
@@ -261,6 +292,9 @@ module Employee
       # XP = número de questões corretas * 10
       xp_gained = correct_answers * 10
       current_user.add_experience(xp_gained)
+
+      # Marcar tópico como concluído
+      TrailDone.find_or_create_by(user: current_user, code: topic_uid)
 
       render json: { success: true, attempt: attempt, xp_gained: xp_gained }
     rescue ActiveRecord::RecordInvalid => e
