@@ -4,7 +4,7 @@ module Employee
   class TrailsController < ApplicationController
     before_action :authenticate_user!
     before_action :ensure_employee
-    before_action :set_trail, only: [:show, :show_summary, :show_exercise, :generate_point_explanation, :save_exercise_result, :save_summary_result]
+    before_action :set_trail, only: [:show, :show_summary, :show_exercise, :generate_point_explanation, :save_exercise_result, :save_summary_result, :trail_ranking]
 
     def index
       # Buscar trilhas compartilhadas diretamente com o employee
@@ -302,6 +302,76 @@ module Employee
     rescue => e
       Rails.logger.error "[Employee::TrailsController#save_summary_result] Erro: #{e.message}"
       render json: { success: false, error: 'Erro ao salvar resultado.' }, status: :internal_server_error
+    end
+
+    def trail_ranking
+      # Verificar se o employee tem acesso a esta trilha
+      unless has_access_to_trail?(@trail)
+        redirect_to employee_trails_path, alert: 'Você não tem acesso a esta trilha.'
+        return
+      end
+      
+      # Buscar todos os employees que têm acesso a esta trilha
+      employee_ids = []
+      
+      # Employees diretamente vinculados à trilha
+      employee_ids.concat(@trail.employees.pluck(:id))
+      
+      # Employees dos grupos vinculados à trilha
+      @trail.employee_groups.each do |group|
+        employee_ids.concat(group.employees.pluck(:id))
+      end
+      
+      employee_ids = employee_ids.uniq
+      
+      # Calcular XP ganho na trilha para cada employee
+      @trail_rankings = []
+      
+      employee_ids.each do |employee_id|
+        employee = User.find_by(id: employee_id, user_type: :employee)
+        next unless employee
+        
+        trail_xp = 0
+        first_completion_time = nil
+        
+        # XP de topic_exercises
+        @trail.topic_exercises.each do |exercise|
+          attempt = exercise.topic_exercise_attempts.find_by(user: employee)
+          if attempt
+            trail_xp += attempt.correct_answers * 10
+            if first_completion_time.nil? || attempt.created_at < first_completion_time
+              first_completion_time = attempt.created_at
+            end
+          end
+        end
+        
+        # XP de topic_summaries
+        @trail.topic_summaries.each do |summary|
+          attempt = summary.topic_summary_attempts.find_by(user: employee)
+          if attempt
+            trail_xp += attempt.correct_answers * 10
+            if first_completion_time.nil? || attempt.created_at < first_completion_time
+              first_completion_time = attempt.created_at
+            end
+          end
+        end
+        
+        @trail_rankings << {
+          employee: employee,
+          xp: trail_xp,
+          first_completion_time: first_completion_time || Time.current
+        }
+      end
+      
+      # Ordenar por XP (desc) e depois por first_completion_time (asc - quem chegou primeiro)
+      @trail_rankings.sort_by! { |r| [-r[:xp], r[:first_completion_time].to_f] }
+      
+      # Calcular posição do usuário atual
+      current_user_index = @trail_rankings.index { |r| r[:employee] == current_user }
+      @current_user_position = current_user_index ? current_user_index + 1 : nil
+      
+      # Top 3 para o pódio (garantir que sempre seja um array)
+      @top_users = @trail_rankings.first(3) || []
     end
 
     private

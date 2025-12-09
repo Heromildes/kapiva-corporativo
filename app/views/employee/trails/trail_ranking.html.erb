@@ -1,0 +1,96 @@
+<% content_for :title, "Ranking - #{@trail.title}" %>
+
+<main class="main-content w-full px-[var(--margin-x)] pb-8">
+  <!-- Header -->
+  <div class="ranking-header text-slate-700 dark:text-navy-100">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+      <%= link_to employee_trail_path(@trail), class: "inline-flex size-10 items-center justify-center rounded-xl bg-slate-150 text-slate-600 transition-colors hover:bg-slate-200 dark:bg-navy-700 dark:text-navy-200 dark:hover:bg-navy-600" do %>
+        <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      <% end %>
+      <h1 style="margin: 0;">🏆 Ranking da Trilha</h1>
+    </div>
+    <h2 style="font-size: 1.5rem; font-weight: 600; margin: 0 0 0.5rem 0;"><%= @trail.title %></h2>
+    <p class="mt-5 font-medium text-slate-700 dark:text-navy-100">Ranking baseado na experiência ganha nesta trilha</p>
+  </div>
+
+  <!-- Pódio Minimalista -->
+  <% if @top_users.present? && @top_users.size >= 3 %>
+  <div class="podium-section">
+    <h2 class="text-slate-700 dark:text-navy-100">🏅 Top 3</h2>
+    
+    <div class="podium-container">
+      <!-- 2º Lugar -->
+      <div class="podium-card second">
+        <div class="podium-rank">2</div>
+        <div class="podium-avatar-placeholder">
+          <div class="avatar-initial"><%= @top_users[1]&.dig(:employee)&.name&.first&.upcase || 'U' %></div>
+        </div>
+        <h3><%= @top_users[1]&.dig(:employee)&.name || 'Usuário' %></h3>
+        <div class="podium-xp"><%= @top_users[1]&.dig(:xp) || 0 %> XP</div>
+      </div>
+
+      <!-- 1º Lugar -->
+      <div class="podium-card first">
+        <div class="podium-rank">1</div>
+        <div class="podium-avatar-placeholder">
+          <div class="avatar-initial"><%= @top_users[0]&.dig(:employee)&.name&.first&.upcase || 'U' %></div>
+        </div>
+        <h3><%= @top_users[0]&.dig(:employee)&.name || 'Usuário' %></h3>
+        <div class="podium-xp"><%= @top_users[0]&.dig(:xp) || 0 %> XP</div>
+      </div>
+
+      <!-- 3º Lugar -->
+      <div class="podium-card third">
+        <div class="podium-rank">3</div>
+        <div class="podium-avatar-placeholder">
+          <div class="avatar-initial"><%= @top_users[2]&.dig(:employee)&.name&.first&.upcase || 'U' %></div>
+        </div>
+        <h3><%= @top_users[2]&.dig(:employee)&.name || 'Usuário' %></h3>
+        <div class="podium-xp"><%= @top_users[2]&.dig(:xp) || 0 %> XP</div>
+      </div>
+    </div>
+  </div>
+  <% end %>
+
+  <!-- Minha Posição -->
+  <% if @current_user_position %>
+  <div class="my-position-section">
+    <h2 class="text-slate-700 dark:text-navy-100">🎯 Minha Posição</h2>
+    
+    <div class="position-card">
+      <div class="position-info">
+        <div class="position-number text-success"><%= @current_user_position %>º</div>
+        <div class="position-text font-medium">lugar no ranking</div>
+      </div>
+      <div class="xp-info">
+        <% current_user_ranking = @trail_rankings.find { |r| r[:employee] == current_user } %>
+        <div class="xp-amount"><%= current_user_ranking&.dig(:xp) || 0 %></div>
+        <div class="xp-label font-medium mt-3">XP na trilha</div>
+      </div>
+    </div>
+  </div>
+  <% end %>
+
+  <!-- Ranking Completo -->
+  <div class="leaderboard-section">
+    <h2 class="text-slate-700 dark:text-navy-100">🏆 Ranking Completo</h2>
+    
+    <div class="leaderboard">
+      <% @trail_rankings.each_with_index do |ranking, index| %>
+        <div class="leaderboard-row <%= 'current-user' if ranking[:employee] == current_user %>">
+          <div class="rank"><%= index + 1 %></div>
+          <div class="user-info">
+            <div class="user-avatar-placeholder">
+              <div class="avatar-initial-small"><%= ranking[:employee].name&.first&.upcase || 'U' %></div>
+            </div>
+            <span class="user-name"><%= ranking[:employee].name %></span>
+          </div>
+          <div class="user-xp"><%= ranking[:xp] %> XP</div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</main>
+
+<%= render 'rankings/ranking_styles' %>
+

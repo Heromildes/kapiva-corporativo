@@ -3,149 +3,125 @@ class HomeController < ApplicationController
   
   def index
     if current_user.admin?
-      # Dados fake para dashboard do RH
-      @trilhas = [
-        {
-          id: 1,
-          nome: "Onboarding - Boas Práticas",
-          funcionarios_atribuidos: 15,
-          funcionarios_concluidos: 8,
-          percentual_conclusao: 53.3,
-          data_criacao: 5.days.ago
-        },
-        {
-          id: 2,
-          nome: "Segurança do Trabalho",
-          funcionarios_atribuidos: 20,
-          funcionarios_concluidos: 12,
-          percentual_conclusao: 60.0,
-          data_criacao: 10.days.ago
-        },
-        {
-          id: 3,
-          nome: "Compliance e Ética",
-          funcionarios_atribuidos: 18,
-          funcionarios_concluidos: 5,
-          percentual_conclusao: 27.8,
-          data_criacao: 3.days.ago
-        }
-      ]
+      # Buscar trilhas criadas pelo admin (ordenadas pela última criada)
+      @trilhas = current_user.owned_trails.order(created_at: :desc).limit(3)
       
-      @ranking_funcionarios = [
-        {
-          id: 1,
-          nome: "João Silva",
-          trilha: "Onboarding - Boas Práticas",
-          xp: 1250,
-          nivel: 5,
-          progresso: 85,
-          nota_prova: 9.2
-        },
-        {
-          id: 2,
-          nome: "Maria Santos",
-          trilha: "Segurança do Trabalho",
-          xp: 1100,
-          nivel: 4,
-          progresso: 90,
-          nota_prova: 8.8
-        },
-        {
-          id: 3,
-          nome: "Pedro Oliveira",
-          trilha: "Compliance e Ética",
-          xp: 980,
-          nivel: 4,
-          progresso: 75,
-          nota_prova: 8.5
-        },
-        {
-          id: 4,
-          nome: "Ana Costa",
-          trilha: "Onboarding - Boas Práticas",
-          xp: 850,
-          nivel: 3,
-          progresso: 60,
-          nota_prova: 7.5
-        },
-        {
-          id: 5,
-          nome: "Carlos Ferreira",
-          trilha: "Segurança do Trabalho",
-          xp: 720,
-          nivel: 3,
-          progresso: 45,
-          nota_prova: 6.8
-        }
-      ]
+      # Buscar ranking real dos funcionários
+      employee_ids = []
+      current_user.owned_employee_groups.each do |group|
+        employee_ids.concat(group.employees.pluck(:id))
+      end
+      current_user.owned_trails.each do |trail|
+        employee_ids.concat(trail.employees.pluck(:id))
+      end
+      employee_ids = employee_ids.uniq
       
-      @notas_provas = [
-        {
-          id: 1,
-          funcionario: "João Silva",
-          trilha: "Onboarding - Boas Práticas",
-          nota: 9.2,
-          data_prova: 2.days.ago,
-          status: "aprovado"
-        },
-        {
-          id: 2,
-          funcionario: "Maria Santos",
-          trilha: "Segurança do Trabalho",
-          nota: 8.8,
-          data_prova: 1.day.ago,
-          status: "aprovado"
-        },
-        {
-          id: 3,
-          funcionario: "Pedro Oliveira",
-          trilha: "Compliance e Ética",
-          nota: 8.5,
-          data_prova: 3.days.ago,
-          status: "aprovado"
-        },
-        {
-          id: 4,
-          funcionario: "Ana Costa",
-          trilha: "Onboarding - Boas Práticas",
-          nota: 7.5,
-          data_prova: 4.days.ago,
-          status: "aprovado"
-        },
-        {
-          id: 5,
-          funcionario: "Carlos Ferreira",
-          trilha: "Segurança do Trabalho",
-          nota: 4.5,
-          data_prova: 5.days.ago,
-          status: "reprovado"
-        },
-        {
-          id: 6,
-          funcionario: "Juliana Lima",
-          trilha: "Compliance e Ética",
-          nota: 6.2,
-          data_prova: 6.days.ago,
-          status: "aprovado"
-        }
-      ]
+      # Buscar employees ordenados por experiência
+      employees_ranking = User.where(user_type: :employee, id: employee_ids)
+                             .order(experience: :desc)
+                             .limit(5)
       
-      @funcionarios_travados = [
+      @ranking_funcionarios = employees_ranking.map do |employee|
+        xp = employee.experience || 0
+        
+        # Calcular nível baseado na experiência
+        def xp_for_level(x)
+          (50.0 / 3) * (x**3 - 6*x**2 + 17*x - 12)
+        end
+        
+        level = 1
+        while xp >= xp_for_level(level + 1)
+          level += 1
+        end
+        
         {
-          id: 1,
-          nome: "Roberto Alves",
-          trilha: "Onboarding - Boas Práticas",
-          ultima_atividade: 7.days.ago,
-          progresso: 30
-        },
-        {
-          id: 2,
-          nome: "Fernanda Souza",
-          trilha: "Segurança do Trabalho",
-          ultima_atividade: 5.days.ago,
-          progresso: 25
+          id: employee.id,
+          nome: employee.name || employee.email,
+          xp: xp,
+          nivel: level
         }
-      ]
+      end
+      
+      # Buscar ações dos funcionários (exercícios e explicações)
+      @acoes_funcionarios = []
+      
+      # Buscar employees do admin (dos grupos e trilhas)
+      employee_ids = []
+      current_user.owned_employee_groups.each do |group|
+        employee_ids.concat(group.employees.pluck(:id))
+      end
+      current_user.owned_trails.each do |trail|
+        employee_ids.concat(trail.employees.pluck(:id))
+      end
+      employee_ids = employee_ids.uniq
+      
+      # Buscar attempts de exercícios
+      TopicExerciseAttempt.where(user_id: employee_ids)
+                         .includes(:user, topic_exercise: :trail)
+                         .order(created_at: :desc)
+                         .limit(10)
+                         .each do |attempt|
+        @acoes_funcionarios << {
+          funcionario: attempt.user.name,
+          trilha: attempt.topic_exercise.trail.title,
+          pontos: attempt.correct_answers * 10,
+          numero_questoes: "#{attempt.correct_answers}/#{attempt.total_questions}",
+          tipo: "Exercício",
+          data: attempt.created_at
+        }
+      end
+      
+      # Buscar attempts de explicações
+      TopicSummaryAttempt.where(user_id: employee_ids)
+                         .includes(:user, topic_summary: :trail)
+                         .order(created_at: :desc)
+                         .limit(10)
+                         .each do |attempt|
+        @acoes_funcionarios << {
+          funcionario: attempt.user.name,
+          trilha: attempt.topic_summary.trail.title,
+          pontos: attempt.correct_answers * 10,
+          numero_questoes: "#{attempt.correct_answers}/#{attempt.total_questions}",
+          tipo: "Explicação",
+          data: attempt.created_at
+        }
+      end
+      
+      # Ordenar por data (mais recente primeiro) e limitar a 10
+      @acoes_funcionarios.sort_by! { |acao| -acao[:data].to_i }
+      @acoes_funcionarios = @acoes_funcionarios.first(10)
+      
+      # Buscar funcionários que não fizeram nada (sem attempts)
+      employee_ids = []
+      current_user.owned_employee_groups.each do |group|
+        employee_ids.concat(group.employees.pluck(:id))
+      end
+      current_user.owned_trails.each do |trail|
+        employee_ids.concat(trail.employees.pluck(:id))
+      end
+      employee_ids = employee_ids.uniq
+      
+      # Buscar IDs de employees que têm pelo menos um attempt
+      employees_com_atividade_ids = []
+      employees_com_atividade_ids.concat(TopicExerciseAttempt.where(user_id: employee_ids).pluck(:user_id))
+      employees_com_atividade_ids.concat(TopicSummaryAttempt.where(user_id: employee_ids).pluck(:user_id))
+      employees_com_atividade_ids = employees_com_atividade_ids.uniq
+      
+      # Funcionários travados = todos os employees menos os que têm atividade
+      funcionarios_travados_ids = employee_ids - employees_com_atividade_ids
+      
+      @funcionarios_travados = User.where(user_type: :employee, id: funcionarios_travados_ids)
+                                   .order(:name)
+                                   .limit(10)
+                                   .map do |employee|
+        {
+          id: employee.id,
+          nome: employee.name || employee.email,
+          trilha: nil,
+          ultima_atividade: nil,
+          progresso: 0
+        }
+      end
     else
       # Employee dashboard
       # Calcular progresso de nível

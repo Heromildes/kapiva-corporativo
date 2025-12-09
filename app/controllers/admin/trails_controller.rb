@@ -2,7 +2,7 @@ require 'set'
 
 module Admin
   class TrailsController < BaseController
-    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation, :generate_exercise, :show_exercise, :check_generation_status]
+    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation, :generate_exercise, :show_exercise, :check_generation_status, :trail_ranking]
 
     def index
       @trails = current_user.owned_trails.recent
@@ -145,7 +145,25 @@ module Admin
     end
 
     def update
-      if @trail.update(trail_params)
+      # Processar steps se vier como string JSON
+      trail_params_hash = trail_params.to_h
+      if trail_params_hash[:steps].is_a?(String)
+        begin
+          parsed_steps = JSON.parse(trail_params_hash[:steps])
+          # Normalizar chaves para strings (garantir compatibilidade com validação)
+          trail_params_hash[:steps] = normalize_steps_keys(parsed_steps)
+        rescue JSON::ParserError => e
+          Rails.logger.error "[TrailsController#update] Erro ao parsear steps: #{e.message}"
+          Rails.logger.error "[TrailsController#update] Steps recebido: #{trail_params_hash[:steps].inspect}"
+          respond_to do |format|
+            format.html { render :edit, status: :unprocessable_entity, alert: 'Erro ao processar estrutura da trilha.' }
+            format.json { render json: { success: false, errors: ['Erro ao processar estrutura da trilha.'] }, status: :unprocessable_entity }
+          end
+          return
+        end
+      end
+      
+      if @trail.update(trail_params_hash)
         # Processar compartilhamento com colaboradores e grupos
         share_targets = params[:share_targets].present? ? params[:share_targets].reject(&:blank?) : []
         
@@ -183,6 +201,8 @@ module Admin
           format.json { render json: { success: true } }
         end
       else
+        Rails.logger.error "[TrailsController#update] Erro ao atualizar trilha: #{@trail.errors.full_messages.join(', ')}"
+        Rails.logger.error "[TrailsController#update] Trail params: #{trail_params_hash.inspect}"
         respond_to do |format|
           format.html { render :edit, status: :unprocessable_entity }
           format.json { render json: { success: false, errors: @trail.errors.full_messages }, status: :unprocessable_entity }
@@ -199,7 +219,6 @@ module Admin
       # Montagem dos atributos
       attrs = {
         subject: params[:subject],
-        content: params[:content],
         size: params[:size],
         observations: params[:observations]
       }
@@ -676,6 +695,70 @@ module Admin
       end
     end
 
+    def trail_ranking
+      # Buscar todos os employees que têm acesso a esta trilha
+      employee_ids = []
+      
+      # Employees diretamente vinculados à trilha
+      employee_ids.concat(@trail.employees.pluck(:id))
+      
+      # Employees dos grupos vinculados à trilha
+      @trail.employee_groups.each do |group|
+        employee_ids.concat(group.employees.pluck(:id))
+      end
+      
+      employee_ids = employee_ids.uniq
+      
+      # Calcular XP ganho na trilha para cada employee
+      @trail_rankings = []
+      
+      employee_ids.each do |employee_id|
+        employee = User.find_by(id: employee_id, user_type: :employee)
+        next unless employee
+        
+        trail_xp = 0
+        first_completion_time = nil
+        
+        # XP de topic_exercises
+        @trail.topic_exercises.each do |exercise|
+          attempt = exercise.topic_exercise_attempts.find_by(user: employee)
+          if attempt
+            trail_xp += attempt.correct_answers * 10
+            if first_completion_time.nil? || attempt.created_at < first_completion_time
+              first_completion_time = attempt.created_at
+            end
+          end
+        end
+        
+        # XP de topic_summaries
+        @trail.topic_summaries.each do |summary|
+          attempt = summary.topic_summary_attempts.find_by(user: employee)
+          if attempt
+            trail_xp += attempt.correct_answers * 10
+            if first_completion_time.nil? || attempt.created_at < first_completion_time
+              first_completion_time = attempt.created_at
+            end
+          end
+        end
+        
+        @trail_rankings << {
+          employee: employee,
+          xp: trail_xp,
+          first_completion_time: first_completion_time || Time.current
+        }
+      end
+      
+      # Ordenar por XP (desc) e depois por first_completion_time (asc - quem chegou primeiro)
+      @trail_rankings.sort_by! { |r| [-r[:xp], r[:first_completion_time].to_f] }
+      
+      # Calcular posição do usuário atual
+      current_user_index = @trail_rankings.index { |r| r[:employee] == current_user }
+      @current_user_position = current_user_index ? current_user_index + 1 : nil
+      
+      # Top 3 para o pódio (garantir que sempre seja um array)
+      @top_users = @trail_rankings.first(3) || []
+    end
+
     private
 
     def find_topic_in_steps(topic_uid)
@@ -708,6 +791,38 @@ module Admin
         link = "https://#{link}"
       end
       link
+    end
+
+    def normalize_steps_keys(steps)
+      return steps unless steps.is_a?(Array)
+      
+      steps.map do |step|
+        normalized_step = {}
+        step.each do |key, value|
+          string_key = key.to_s
+          if string_key == 'modules' && value.is_a?(Array)
+            normalized_step[string_key] = value.map do |module_item|
+              normalized_module = {}
+              module_item.each do |mod_key, mod_value|
+                mod_string_key = mod_key.to_s
+                if mod_string_key == 'topics' && mod_value.is_a?(Array)
+                  normalized_module[mod_string_key] = mod_value.map do |topic|
+                    topic.each_with_object({}) do |(topic_key, topic_value), memo|
+                      memo[topic_key.to_s] = topic_value
+                    end
+                  end
+                else
+                  normalized_module[mod_string_key] = mod_value
+                end
+              end
+              normalized_module
+            end
+          else
+            normalized_step[string_key] = value
+          end
+        end
+        normalized_step
+      end
     end
   end
 end

@@ -2,9 +2,8 @@
 class GenerateTrail < BaseGenerator
   self.api_endpoint = '/v1beta/models/gemini-2.5-flash:generateContent'
   
-  def initialize(subject:, content:, size:, observations:, timeout: 120)
+  def initialize(subject:, size:, observations:, timeout: 120)
     @subject      = subject.to_s.strip
-    @content      = content.to_s.strip
     @size         = size.to_s.strip   # Expects "Curto e objetivo" ou "Grande e contextualizado"
     @observations = observations.to_s.strip
     super(timeout: timeout, temperature: 0.2)
@@ -15,8 +14,7 @@ class GenerateTrail < BaseGenerator
     <<~PROMPT
       Gere uma trilha de estudos completa com base nas informações abaixo:
 
-      Matéria: "#{@subject}"
-      Assunto: "#{@content}"
+      O que será aprendido: "#{@subject}"
       Tipo de estudo: "#{@size}"
       Informações extras: "#{@observations}"
 

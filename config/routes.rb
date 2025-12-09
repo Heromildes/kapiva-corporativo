@@ -22,6 +22,7 @@ Rails.application.routes.draw do
         post 'generate_exercise', to: 'trails#generate_exercise', as: :generate_exercise
         get 'show_exercise', to: 'trails#show_exercise', as: :show_exercise
         get 'check_generation_status', to: 'trails#check_generation_status', as: :check_generation_status
+        get 'trail_ranking', to: 'trails#trail_ranking', as: :trail_ranking
       end
     end
     resources :employee_groups do
@@ -40,12 +41,14 @@ Rails.application.routes.draw do
         post 'generate_point_explanation', to: 'trails#generate_point_explanation', as: :generate_point_explanation
         post 'save_exercise_result', to: 'trails#save_exercise_result', as: :save_exercise_result
         post 'save_summary_result', to: 'trails#save_summary_result', as: :save_summary_result
+        get 'trail_ranking', to: 'trails#trail_ranking', as: :trail_ranking
       end
     end
   end
   
   devise_for :users
   get "home/index"
+  get "rankings", to: "rankings#index", as: :rankings
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

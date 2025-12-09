@@ -147,9 +147,8 @@
 
               <!-- Ranking -->
               <li>
-                <a href="#"
-                  class="flex items-center gap-3 py-3 px-4 text-sm font-medium text-slate-600 rounded-lg transition-all mx-2 duration-300 hover:bg-slate-100 dark:text-navy-200 dark:hover:bg-navy-600"
-                >
+                <%= link_to rankings_path,
+                      class: "flex items-center gap-3 py-3 px-4 text-sm font-medium text-slate-600 rounded-lg transition-all mx-2 duration-300 hover:bg-slate-100 dark:text-navy-200 dark:hover:bg-navy-600 #{'bg-success/10 text-success dark:bg-success-light/10 dark:text-success-light' if params[:controller] == 'rankings' && params[:action] == 'index'}" do %>
                   <svg class="w-5 h-5 text-success" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M16.5 20.5H7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     <path d="M13 18.5C13 19.0523 12.5523 19.5 12 19.5C11.4477 19.5 11 19.0523 11 18.5H13ZM11 18.5V16H13V18.5H11Z" fill="currentColor"/>
@@ -159,7 +158,7 @@
                     <path d="M16.5 11.3593V7.5C16.5 6.39543 15.6046 5.5 14.5 5.5H9.5C8.39543 5.5 7.5 6.39543 7.5 7.5V11.3593C7.5 12.6967 8.16841 13.9456 9.2812 14.6875L11.4453 16.1302C11.7812 16.3541 12.2188 16.3541 12.5547 16.1302L14.7188 14.6875C15.8316 13.9456 16.5 12.6967 16.5 11.3593Z" stroke="currentColor" stroke-width="2"/>
                   </svg>
                   Ranking
-                </a>
+                <% end %>
               </li>
 
               <!-- Opções -->

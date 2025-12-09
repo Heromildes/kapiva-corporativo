@@ -116,18 +116,10 @@
                       <%= form_with url: generate_api_admin_trails_path, method: :post, data: { turbo: false },
                       html: { "x-ref" => "modalForm", "@submit.prevent" => "submitForm" } do |f| %>
                         <div class="space-y-4">
-                          <div class="flex space-x-4">
-                            <!-- Campo Matéria -->
-                            <label class="block w-1/2">
-                              <span>Matéria</span>
-                              <%= f.text_field :subject, placeholder: "Ex: Vendas", required: true, class: "form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" %>
-                            </label>
-                            <!-- Campo Assunto -->
-                            <label class="block w-1/2">
-                              <span>Assunto</span>
-                              <%= f.text_field :content, placeholder: "Ex: Técnicas de Negociação", required: true, class: "form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" %>
-                            </label>
-                          </div>
+                          <label class="block">
+                            <span>O que será aprendido?</span>
+                            <%= f.text_field :subject, placeholder: "Ex: Técnicas de Vendas e Negociação", required: true, class: "form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" %>
+                          </label>
 
                           <!-- Tamanho da trilha -->
                           <label class="block">
