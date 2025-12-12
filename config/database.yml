@@ -89,9 +89,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: kapiva_corporativo_production
-    username: user_7e49dd6424b5
-    password: <%= ENV["KAPIVA_CORPORATIVO_DATABASE_PASSWORD"] %>
+    url: <%= ENV.fetch("DATABASE_URL") %>
   cache:
     <<: *primary_production
     database: kapiva_corporativo_production_cache
