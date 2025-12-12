@@ -1,52 +1,83 @@
 <% content_for :title, "Ranking - #{@trail.title}" %>
 
-<main class="main-content w-full px-[var(--margin-x)] pb-8">
+<main class="ranking-main-content">
   <!-- Header -->
-  <div class="ranking-header text-slate-700 dark:text-navy-100">
-    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-      <%= link_to employee_trail_path(@trail), class: "inline-flex size-10 items-center justify-center rounded-xl bg-slate-150 text-slate-600 transition-colors hover:bg-slate-200 dark:bg-navy-700 dark:text-navy-200 dark:hover:bg-navy-600" do %>
-        <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-      <% end %>
-      <h1 style="margin: 0;">🏆 Ranking da Trilha</h1>
+  <div class="ranking-header">
+    <div class="ranking-header-content">
+      <div class="ranking-back-button">
+        <%= link_to employee_trail_path(@trail), class: "back-link" do %>
+          <svg class="back-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+        <% end %>
+        <h1 class="ranking-title">
+          <svg class="ranking-title-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16.5 20.5H7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M13 18.5C13 19.0523 12.5523 19.5 12 19.5C11.4477 19.5 11 19.0523 11 18.5H13ZM11 18.5V16H13V18.5H11Z" fill="currentColor"/>
+            <path d="M10.5 9.5H13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M5.5 14.5C5.5 14.5 3.5 13 3.5 10.5C3.5 9.73465 3.5 9.06302 3.5 8.49945C3.5 7.39488 4.39543 6.5 5.5 6.5V6.5C6.60457 6.5 7.5 7.39543 7.5 8.5V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18.5 14.5C18.5 14.5 20.5 13 20.5 10.5C20.5 9.73465 20.5 9.06302 20.5 8.49945C20.5 7.39488 19.6046 6.5 18.5 6.5V6.5C17.3954 6.5 16.5 7.39543 16.5 8.5V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16.5 11.3593V7.5C16.5 6.39543 15.6046 5.5 14.5 5.5H9.5C8.39543 5.5 7.5 6.39543 7.5 7.5V11.3593C7.5 12.6967 8.16841 13.9456 9.2812 14.6875L11.4453 16.1302C11.7812 16.3541 12.2188 16.3541 12.5547 16.1302L14.7188 14.6875C15.8316 13.9456 16.5 12.6967 16.5 11.3593Z" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          Ranking da Trilha
+        </h1>
+      </div>
+      <h2 class="ranking-trail-title"><%= @trail.title %></h2>
+      <p class="ranking-subtitle">Ranking baseado na experiência ganha nesta trilha</p>
     </div>
-    <h2 style="font-size: 1.5rem; font-weight: 600; margin: 0 0 0.5rem 0;"><%= @trail.title %></h2>
-    <p class="mt-5 font-medium text-slate-700 dark:text-navy-100">Ranking baseado na experiência ganha nesta trilha</p>
   </div>
 
-  <!-- Pódio Minimalista -->
+  <!-- Pódio -->
   <% if @top_users.present? && @top_users.size >= 3 %>
   <div class="podium-section">
-    <h2 class="text-slate-700 dark:text-navy-100">🏅 Top 3</h2>
+    <div class="section-header">
+      <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+      </svg>
+      <h2 class="section-title">Top 3</h2>
+    </div>
     
     <div class="podium-container">
       <!-- 2º Lugar -->
-      <div class="podium-card second">
-        <div class="podium-rank">2</div>
-        <div class="podium-avatar-placeholder">
-          <div class="avatar-initial"><%= @top_users[1]&.dig(:employee)&.name&.first&.upcase || 'U' %></div>
+      <div class="podium-card podium-second">
+        <div class="podium-rank-badge podium-rank-second">2</div>
+        <div class="podium-avatar">
+          <div class="podium-avatar-circle podium-avatar-second">
+            <%= @top_users[1]&.dig(:employee)&.name&.first&.upcase || 'U' %>
+          </div>
         </div>
-        <h3><%= @top_users[1]&.dig(:employee)&.name || 'Usuário' %></h3>
-        <div class="podium-xp"><%= @top_users[1]&.dig(:xp) || 0 %> XP</div>
+        <h3 class="podium-name"><%= @top_users[1]&.dig(:employee)&.name || 'Usuário' %></h3>
+        <div class="podium-xp">
+          <span class="podium-xp-value"><%= @top_users[1]&.dig(:xp) || 0 %> pts</span>
+        </div>
       </div>
 
       <!-- 1º Lugar -->
-      <div class="podium-card first">
-        <div class="podium-rank">1</div>
-        <div class="podium-avatar-placeholder">
-          <div class="avatar-initial"><%= @top_users[0]&.dig(:employee)&.name&.first&.upcase || 'U' %></div>
+      <div class="podium-card podium-first">
+        <div class="podium-rank-badge podium-rank-first">1</div>
+        <div class="podium-avatar">
+          <div class="podium-avatar-circle podium-avatar-first">
+            <%= @top_users[0]&.dig(:employee)&.name&.first&.upcase || 'U' %>
+          </div>
         </div>
-        <h3><%= @top_users[0]&.dig(:employee)&.name || 'Usuário' %></h3>
-        <div class="podium-xp"><%= @top_users[0]&.dig(:xp) || 0 %> XP</div>
+        <h3 class="podium-name"><%= @top_users[0]&.dig(:employee)&.name || 'Usuário' %></h3>
+        <div class="podium-xp">
+          <span class="podium-xp-value"><%= @top_users[0]&.dig(:xp) || 0 %> pts</span>
+        </div>
       </div>
 
       <!-- 3º Lugar -->
-      <div class="podium-card third">
-        <div class="podium-rank">3</div>
-        <div class="podium-avatar-placeholder">
-          <div class="avatar-initial"><%= @top_users[2]&.dig(:employee)&.name&.first&.upcase || 'U' %></div>
+      <div class="podium-card podium-third">
+        <div class="podium-rank-badge podium-rank-third">3</div>
+        <div class="podium-avatar">
+          <div class="podium-avatar-circle podium-avatar-third">
+            <%= @top_users[2]&.dig(:employee)&.name&.first&.upcase || 'U' %>
+          </div>
         </div>
-        <h3><%= @top_users[2]&.dig(:employee)&.name || 'Usuário' %></h3>
-        <div class="podium-xp"><%= @top_users[2]&.dig(:xp) || 0 %> XP</div>
+        <h3 class="podium-name"><%= @top_users[2]&.dig(:employee)&.name || 'Usuário' %></h3>
+        <div class="podium-xp">
+          <span class="podium-xp-value"><%= @top_users[2]&.dig(:xp) || 0 %> pts</span>
+        </div>
       </div>
     </div>
   </div>
@@ -55,17 +86,26 @@
   <!-- Minha Posição -->
   <% if @current_user_position %>
   <div class="my-position-section">
-    <h2 class="text-slate-700 dark:text-navy-100">🎯 Minha Posição</h2>
+    <div class="section-header">
+      <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      <h2 class="section-title">Minha Posição</h2>
+    </div>
     
     <div class="position-card">
-      <div class="position-info">
-        <div class="position-number text-success"><%= @current_user_position %>º</div>
-        <div class="position-text font-medium">lugar no ranking</div>
-      </div>
-      <div class="xp-info">
-        <% current_user_ranking = @trail_rankings.find { |r| r[:employee] == current_user } %>
-        <div class="xp-amount"><%= current_user_ranking&.dig(:xp) || 0 %></div>
-        <div class="xp-label font-medium mt-3">XP na trilha</div>
+      <div class="position-content">
+        <div class="position-rank">
+          <span class="position-rank-number"><%= @current_user_position %></span>
+          <span class="position-rank-label">lugar</span>
+        </div>
+        <div class="position-divider"></div>
+        <div class="position-xp">
+          <% current_user_ranking = @trail_rankings.find { |r| r[:employee] == current_user } %>
+          <span class="position-xp-value"><%= current_user_ranking&.dig(:xp) || 0 %> pts</span>
+          <span class="position-xp-label">na trilha</span>
+        </div>
       </div>
     </div>
   </div>
@@ -73,24 +113,495 @@
 
   <!-- Ranking Completo -->
   <div class="leaderboard-section">
-    <h2 class="text-slate-700 dark:text-navy-100">🏆 Ranking Completo</h2>
+    <div class="section-header">
+      <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+      <h2 class="section-title">Ranking Completo</h2>
+    </div>
     
     <div class="leaderboard">
       <% @trail_rankings.each_with_index do |ranking, index| %>
-        <div class="leaderboard-row <%= 'current-user' if ranking[:employee] == current_user %>">
-          <div class="rank"><%= index + 1 %></div>
-          <div class="user-info">
-            <div class="user-avatar-placeholder">
-              <div class="avatar-initial-small"><%= ranking[:employee].name&.first&.upcase || 'U' %></div>
-            </div>
-            <span class="user-name"><%= ranking[:employee].name %></span>
+        <div class="leaderboard-row <%= 'leaderboard-row-current' if ranking[:employee] == current_user %>">
+          <div class="leaderboard-rank">
+            <span class="leaderboard-rank-number"><%= index + 1 %></span>
           </div>
-          <div class="user-xp"><%= ranking[:xp] %> XP</div>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar">
+              <div class="leaderboard-avatar-circle">
+                <%= ranking[:employee].name&.first&.upcase || 'U' %>
+              </div>
+            </div>
+            <span class="leaderboard-name"><%= ranking[:employee].name %></span>
+          </div>
+          <div class="leaderboard-xp">
+            <span class="leaderboard-xp-value"><%= ranking[:xp] %> pts</span>
+          </div>
         </div>
       <% end %>
     </div>
   </div>
 </main>
 
-<%= render 'rankings/ranking_styles' %>
+<style>
+  /* Reset e Base */
+  .ranking-main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: #1d1d1f;
+    min-height: 100vh;
+  }
 
+  /* Header */
+  .ranking-header {
+    margin-top: 3rem;
+    margin-bottom: 4rem;
+    text-align: center;
+  }
+
+  .ranking-header-content {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .ranking-back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    background: #e8e8ed;
+    transform: translateX(-2px);
+  }
+
+  .back-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ranking-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: #1d1d1f;
+    line-height: 1.1;
+  }
+
+  .ranking-title-icon {
+    width: 32px;
+    height: 32px;
+    color: #2DCDAA;
+  }
+
+  .ranking-trail-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin: 1rem 0 0.5rem 0;
+  }
+
+  .ranking-subtitle {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: #86868b;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Section Header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-icon {
+    width: 24px;
+    height: 24px;
+    color: #2DCDAA;
+  }
+
+  .section-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #1d1d1f;
+    margin: 0;
+  }
+
+  /* Pódio */
+  .podium-section {
+    margin-bottom: 4rem;
+  }
+
+  .podium-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .podium-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    min-width: 200px;
+    flex: 1;
+    max-width: 280px;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .podium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  .podium-first {
+    order: 2;
+    transform: scale(1.1);
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border: 2px solid #ffd700;
+  }
+
+  .podium-second {
+    order: 1;
+  }
+
+  .podium-third {
+    order: 3;
+  }
+
+  .podium-rank-badge {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .podium-rank-first {
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  }
+
+  .podium-rank-second {
+    background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+  }
+
+  .podium-rank-third {
+    background: linear-gradient(135deg, #cd7f32 0%, #e6a857 100%);
+  }
+
+  .podium-avatar {
+    margin: 1.5rem 0 1rem 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .podium-avatar-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  .podium-avatar-first {
+    background: linear-gradient(135deg, #2DCDAA 0%, #16a34a 100%);
+  }
+
+  .podium-avatar-second {
+    background: linear-gradient(135deg, #86868b 0%, #a1a1a6 100%);
+  }
+
+  .podium-avatar-third {
+    background: linear-gradient(135deg, #d2a679 0%, #e6c19a 100%);
+  }
+
+  .podium-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin: 0 0 1rem 0;
+    line-height: 1.4;
+  }
+
+  .podium-xp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .podium-xp-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1d1d1f;
+    line-height: 1;
+  }
+
+  /* Minha Posição */
+  .my-position-section {
+    margin-bottom: 4rem;
+  }
+
+  .position-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 2.5rem;
+    max-width: 500px;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .position-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 2rem;
+  }
+
+  .position-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .position-rank-number {
+    font-size: 4rem;
+    font-weight: 700;
+    color: #2DCDAA;
+    line-height: 1;
+  }
+
+  .position-rank-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #86868b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .position-divider {
+    width: 1px;
+    height: 60px;
+    background: #d2d2d7;
+  }
+
+  .position-xp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .position-xp-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1d1d1f;
+    line-height: 1;
+  }
+
+  .position-xp-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #86868b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Leaderboard */
+  .leaderboard-section {
+    margin-bottom: 4rem;
+  }
+
+  .leaderboard {
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .leaderboard-row {
+    display: flex;
+    align-items: center;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid #f5f5f7;
+    transition: background-color 0.2s ease;
+  }
+
+  .leaderboard-row:last-child {
+    border-bottom: none;
+  }
+
+  .leaderboard-row:hover {
+    background-color: #f8f9fa;
+  }
+
+  .leaderboard-row-current {
+    background: linear-gradient(90deg, rgba(45, 205, 170, 0.05) 0%, rgba(45, 205, 170, 0.02) 100%);
+    border-left: 4px solid #2DCDAA;
+  }
+
+  .leaderboard-rank {
+    min-width: 60px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .leaderboard-rank-number {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #86868b;
+  }
+
+  .leaderboard-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+    margin-left: 1rem;
+  }
+
+  .leaderboard-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .leaderboard-avatar-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2DCDAA 0%, #16a34a 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(45, 205, 170, 0.2);
+  }
+
+  .leaderboard-name {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: #1d1d1f;
+  }
+
+  .leaderboard-xp {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 100px;
+  }
+
+  .leaderboard-xp-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1d1d1f;
+    line-height: 1;
+  }
+
+  /* Responsividade */
+  @media (max-width: 768px) {
+    .ranking-main-content {
+      padding: 1.5rem 1rem;
+    }
+
+    .ranking-title {
+      font-size: 2rem;
+    }
+
+    .ranking-back-button {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .podium-container {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .podium-card {
+      max-width: 100%;
+      transform: none !important;
+    }
+
+    .podium-first {
+      order: 1;
+      transform: none;
+    }
+
+    .podium-second {
+      order: 2;
+    }
+
+    .podium-third {
+      order: 3;
+    }
+
+    .position-content {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .position-divider {
+      width: 60px;
+      height: 1px;
+    }
+
+    .leaderboard-row {
+      padding: 1rem 1.25rem;
+    }
+
+    .leaderboard-user {
+      margin-left: 0.5rem;
+    }
+
+    .leaderboard-name {
+      font-size: 1rem;
+    }
+  }
+</style>

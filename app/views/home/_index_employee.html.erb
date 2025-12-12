@@ -4,24 +4,298 @@
     <div class="col-span-12 lg:col-span-8 xl:col-span-9">
       <%= render "employee/trails/star_message" %>
 
+      <!-- Trilhas Compartilhadas -->
       <div class="mt-4 sm:mt-5 lg:mt-6">
-        <div class="card">
-          <div class="flex flex-1 flex-col items-center justify-center p-6 sm:px-5 space-y-3 mt-2">
-            <div class="relative flex size-11 shrink-0 items-center justify-center rounded-lg bg-success/10 dark:bg-success">
-              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-success dark:text-white" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
-              </svg>
+        <div class="flex h-8 items-center justify-between">
+          <h2 class="text-base font-medium tracking-wide text-slate-700 dark:text-navy-100 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5 mr-2 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+            </svg>
+            Trilhas Compartilhadas
+          </h2>
+          <%= link_to employee_trails_path, class: "border-b border-dotted border-current pb-0.5 text-xs+ font-medium text-success outline-none transition-colors duration-300 hover:text-success/70" do %>
+            Ver mais
+          <% end %>
+        </div>
+        <% if @trilhas_compartilhadas.present? %>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 mt-3">
+            <% @trilhas_compartilhadas.each do |trilha| %>
+              <% 
+                # Calcular progresso do employee nesta trilha
+                topic_ids = []
+                (trilha.steps || []).each do |step|
+                  (step['modules'] || []).each do |module_item|
+                    (module_item['topics'] || []).each do |topic|
+                      topic_ids << (topic[:id] || topic['id']).to_s
+                    end
+                  end
+                end
+                
+                completed_topics = current_user.trail_dones.where(code: topic_ids).count
+                total_topics = topic_ids.count
+                percentual_conclusao = total_topics > 0 ? ((completed_topics.to_f / total_topics) * 100).round(1) : 0
+              %>
+              <div class="card">
+                <div class="flex flex-1 flex-col justify-between p-4 sm:px-5">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-success/10 dark:bg-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-6 text-success dark:text-white" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                        </svg>
+                      </div>
+                    </div>
+                    <h3 class="font-medium text-slate-700 line-clamp-2 dark:text-white mb-2">
+                      <%= trilha.title %>
+                    </h3>
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between text-xs+">
+                        <span class="text-slate-500 dark:text-navy-200 font-medium">Tópicos concluídos:</span>
+                        <span class="font-medium text-slate-700 dark:text-navy-100"><%= completed_topics %>/<%= total_topics %></span>
+                      </div>
+                      <div class="flex items-center justify-between text-xs+">
+                        <span class="text-slate-500 dark:text-navy-200 font-medium">Progresso:</span>
+                        <span class="font-medium text-slate-700 dark:text-navy-100"><%= percentual_conclusao %>%</span>
+                      </div>
+                      <div class="mt-2">
+                        <div class="flex h-2 overflow-hidden rounded-full bg-slate-150 dark:bg-navy-700">
+                          <div class="flex flex-col justify-center rounded-full bg-success text-center text-white text-xs" style="width: <%= percentual_conclusao %>%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-4 flex justify-between items-center">
+                    <span class="text-xs text-slate-500 dark:text-navy-200">
+                      Criada em <%= trilha.created_at.strftime("%d/%m/%Y") %>
+                    </span>
+                    <%= link_to employee_trail_path(trilha), class: "tag bg-success py-1 px-2 text-white hover:bg-success-focus" do %>
+                      Visualizar
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="card mt-3">
+            <div class="flex flex-1 flex-col items-center justify-center p-6 sm:px-5 space-y-3 mt-2">
+              <div class="relative flex size-11 shrink-0 items-center justify-center rounded-lg bg-success/10 dark:bg-success">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-success dark:text-white" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                </svg>
+              </div>
+              <p class="text-center text-sm font-medium tracking-wide text-slate-700 dark:text-navy-100">
+                Nenhuma trilha compartilhada
+              </p>
+              <p class="text-center text-sm text-slate-500 dark:text-navy-200">
+                Aguarde seu administrador compartilhar trilhas com você.
+              </p>
             </div>
-            <p class="text-center text-sm font-medium tracking-wide text-slate-700 dark:text-navy-100">
-              Área do Funcionário
-            </p>
-            <p class="text-center text-sm text-slate-500 dark:text-navy-200">
-              Em breve você terá acesso às suas trilhas de estudo aqui.
-            </p>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Minhas Ações -->
+      <div class="mt-4 sm:mt-5 lg:mt-6">
+        <div class="flex h-8 items-center justify-between">
+          <h2 class="text-base font-medium tracking-wide text-slate-700 dark:text-navy-100 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5 mr-2 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Minhas Ações
+          </h2>
+        </div>
+        <% if @minhas_acoes.present? %>
+          <div class="card mt-3">
+            <div class="is-scrollbar-hidden min-w-full overflow-x-auto">
+              <table class="is-hoverable w-full text-left">
+                <thead>
+                  <tr>
+                    <th class="whitespace-nowrap px-4 py-3 sm:px-5 text-xs+ font-semibold uppercase text-slate-700 dark:text-navy-100">
+                      Trilha
+                    </th>
+                    <th class="whitespace-nowrap px-4 py-3 sm:px-5 text-xs+ font-semibold uppercase text-slate-700 dark:text-navy-100">
+                      Pontos
+                    </th>
+                    <th class="whitespace-nowrap px-4 py-3 sm:px-5 text-xs+ font-semibold uppercase text-slate-700 dark:text-navy-100">
+                      Acertos
+                    </th>
+                    <th class="whitespace-nowrap px-4 text-sm py-3 sm:px-5 text-xs+ font-semibold uppercase text-slate-700 dark:text-navy-100">
+                      Data
+                    </th>
+                    <th class="whitespace-nowrap px-4 py-3 sm:px-5 text-xs+ font-semibold uppercase text-slate-700 dark:text-navy-100">
+                      Tipo
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @minhas_acoes.each do |acao| %>
+                    <tr class="border-y border-transparent border-b-slate-200 dark:border-b-navy-500">
+                      <td class="whitespace-nowrap px-4 py-3 sm:px-5">
+                        <span class="font-medium text-slate-700 dark:text-navy-100">
+                          <%= acao[:trilha] %>
+                        </span>
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-3 sm:px-5">
+                        <div class="flex items-center space-x-1">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="size-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                          <span class="font-medium text-success text-sm"><%= acao[:pontos] %> pts</span>
+                        </div>
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-3 sm:px-5">
+                        <% 
+                          # Calcular porcentagem
+                          partes = acao[:numero_questoes].split('/')
+                          corretas = partes[0].to_i
+                          total = partes[1].to_i
+                          porcentagem = total > 0 ? ((corretas.to_f / total) * 100).round : 0
+                          cor_classe = porcentagem >= 60 ? 'text-success dark:text-success-light' : 'text-error dark:text-error-light'
+                        %>
+                        <span class="font-medium <%= cor_classe %>">
+                          <%= porcentagem %>%
+                        </span>
+                      </td>
+                      <td class="whitespace-nowrap px-4 text-sm py-3 sm:px-5">
+                        <%= acao[:data].strftime("%d/%m/%Y") %>
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-3 sm:px-5">
+                        <% if acao[:tipo] == "Exercício" %>
+                          <span class="tag bg-info py-1 px-2 text-white">
+                            Exercício
+                          </span>
+                        <% else %>
+                          <span class="tag bg-success py-1 px-2 text-white">
+                            Explicação
+                          </span>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        <% else %>
+          <div class="card mt-3">
+            <div class="flex flex-1 flex-col items-center justify-center p-6 sm:px-5 space-y-3 mt-2">
+              <div class="relative flex size-11 shrink-0 items-center justify-center rounded-lg bg-success/10 dark:bg-success">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-success dark:text-white" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <p class="text-center text-sm font-medium tracking-wide text-slate-700 dark:text-navy-100">
+                Nenhuma ação registrada
+              </p>
+              <p class="text-center text-sm text-slate-500 dark:text-navy-200">
+                Comece a estudar as trilhas compartilhadas para ver suas ações aqui.
+              </p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="col-span-12 lg:col-span-4 xl:col-span-3">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-1 sm:gap-5 lg:grid-cols-1 lg:gap-6">
+        <!-- Ranking Mensal -->
+        <div class="mt-4 sm:mt-5 lg:mt-6">
+          <div class="flex h-8 items-center justify-between">
+            <h2 class="text-base font-medium tracking-wide text-slate-700 dark:text-navy-100 flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 mr-2 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+              </svg>
+              Ranking Mensal
+            </h2>
+            <%= link_to rankings_path, class: "border-b border-dotted border-current pb-0.5 text-xs+ font-medium text-success outline-none transition-colors duration-300 hover:text-success/70" do %>
+              Ver completo
+            <% end %>
+          </div>
+          <% if @ranking_funcionarios.present? %>
+            <div class="card mt-3">
+              <div class="space-y-3 p-4 sm:px-5">
+                <% @ranking_funcionarios.each_with_index do |funcionario, index| %>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                      <div class="flex size-8 shrink-0 items-center justify-center rounded-full bg-success text-white font-bold">
+                        <%= index + 1 %>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-medium text-slate-700 dark:text-navy-100 text-sm">
+                          <%= funcionario[:nome] %>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <div class="flex items-center space-x-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span class="font-medium text-success text-sm"><%= funcionario[:xp] %> pts</span>
+                      </div>
+                      <span class="text-xs text-slate-500 dark:text-navy-200">
+                        Nível <%= funcionario[:nivel] %>
+                      </span>
+                    </div>
+                  </div>
+                  <% unless index == @ranking_funcionarios.length - 1 %>
+                    <div class="border-t border-slate-200 dark:border-navy-500"></div>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          <% else %>
+            <div class="card mt-3">
+              <div class="flex flex-1 flex-col items-center justify-center p-6 sm:px-5 space-y-3 mt-2">
+                <div class="relative flex size-11 shrink-0 items-center justify-center rounded-lg bg-success/10 dark:bg-success">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-success dark:text-white" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                  </svg>
+                </div>
+                <p class="text-center text-sm font-medium tracking-wide text-slate-700 dark:text-navy-100">
+                  Nenhum ranking disponível
+                </p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Meu Progresso -->
+        <div class="mt-4 sm:mt-5 lg:mt-6">
+          <div class="flex h-8 items-center justify-between">
+            <h2 class="text-base font-medium tracking-wide text-slate-700 dark:text-navy-100 flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5 mr-2 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              Meu Progresso
+            </h2>
+          </div>
+          <div class="card mt-3">
+            <div class="space-y-4 p-4 sm:px-5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-600 dark:text-navy-200">Tópicos concluídos:</span>
+                <span class="text-lg font-bold text-slate-700 dark:text-navy-100"><%= @minhas_estatisticas[:topicos_concluidos] %></span>
+              </div>
+              <div class="border-t border-slate-200 dark:border-navy-500"></div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-600 dark:text-navy-200">Total de pontos:</span>
+                <div class="flex items-center space-x-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="size-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <span class="text-lg font-bold text-success"><%= @minhas_estatisticas[:total_pontos] %> pts</span>
+                </div>
+              </div>
+              <div class="border-t border-slate-200 dark:border-navy-500"></div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-600 dark:text-navy-200">Nível atual:</span>
+                <span class="text-lg font-bold text-slate-700 dark:text-navy-100">Nível <%= @minhas_estatisticas[:nivel_atual] %></span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 </main>
-

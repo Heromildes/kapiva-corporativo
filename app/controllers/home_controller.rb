@@ -6,7 +6,7 @@ class HomeController < ApplicationController
       # Buscar trilhas criadas pelo admin (ordenadas pela última criada)
       @trilhas = current_user.owned_trails.order(created_at: :desc).limit(3)
       
-      # Buscar ranking real dos funcionários
+      # Buscar ranking mensal dos funcionários
       employee_ids = []
       current_user.owned_employee_groups.each do |group|
         employee_ids.concat(group.employees.pluck(:id))
@@ -16,21 +16,48 @@ class HomeController < ApplicationController
       end
       employee_ids = employee_ids.uniq
       
-      # Buscar employees ordenados por experiência
-      employees_ranking = User.where(user_type: :employee, id: employee_ids)
-                             .order(experience: :desc)
-                             .limit(5)
+      # Calcular início e fim do mês atual
+      start_date = Date.current.beginning_of_month
+      end_date = Date.current.end_of_month.end_of_day
       
-      @ranking_funcionarios = employees_ranking.map do |employee|
-        xp = employee.experience || 0
+      # Buscar employees e calcular XP mensal
+      employees = User.where(user_type: :employee, id: employee_ids)
+      
+      employees_with_xp = employees.map do |employee|
+        monthly_xp = 0
         
-        # Calcular nível baseado na experiência
+        # XP de topic_exercise_attempts no mês
+        TopicExerciseAttempt.where(user: employee, created_at: start_date..end_date).each do |attempt|
+          monthly_xp += attempt.correct_answers * 10
+        end
+        
+        # XP de topic_summary_attempts no mês
+        TopicSummaryAttempt.where(user: employee, created_at: start_date..end_date).each do |attempt|
+          monthly_xp += attempt.correct_answers * 10
+        end
+        
+        {
+          employee: employee,
+          monthly_xp: monthly_xp
+        }
+      end
+      
+      # Ordenar por XP mensal (desc) e pegar top 5
+      employees_with_xp.sort_by! { |e| -e[:monthly_xp] }
+      top_5 = employees_with_xp.first(5)
+      
+      @ranking_funcionarios = top_5.map do |data|
+        employee = data[:employee]
+        xp = data[:monthly_xp]
+        
+        # Calcular nível baseado na experiência total (não mensal)
         def xp_for_level(x)
           (50.0 / 3) * (x**3 - 6*x**2 + 17*x - 12)
         end
         
+        total_xp = employee.experience || 0
         level = 1
-        while xp >= xp_for_level(level + 1)
+        while total_xp >= xp_for_level(level + 1)
           level += 1
         end
         
@@ -126,6 +153,147 @@ class HomeController < ApplicationController
       # Employee dashboard
       # Calcular progresso de nível
       compute_level_progress
+      
+      # Buscar trilhas compartilhadas com o employee (diretamente ou via grupos)
+      trail_ids = []
+      # Trilhas compartilhadas diretamente
+      trail_ids.concat(current_user.trails.pluck(:id))
+      # Trilhas compartilhadas via grupos
+      current_user.employee_groups.each do |group|
+        trail_ids.concat(group.trails.pluck(:id))
+      end
+      trail_ids = trail_ids.uniq
+      
+      @trilhas_compartilhadas = Trail.where(id: trail_ids).order(created_at: :desc).limit(3)
+      
+      # Buscar ranking mensal dos funcionários (mesmos admins)
+      admin_ids = []
+      current_user.employee_groups.each do |group|
+        admin_ids << group.owner_id if group.owner&.admin?
+      end
+      current_user.trails.each do |trail|
+        admin_ids << trail.owner_id if trail.owner&.admin?
+      end
+      admin_ids = admin_ids.uniq
+      
+      # Buscar todos os employees desses admins
+      employee_ids = []
+      admin_ids.each do |admin_id|
+        admin = User.find_by(id: admin_id)
+        next unless admin&.admin?
+        
+        admin.owned_employee_groups.each do |group|
+          employee_ids.concat(group.employees.pluck(:id))
+        end
+        
+        admin.owned_trails.each do |trail|
+          employee_ids.concat(trail.employees.pluck(:id))
+        end
+      end
+      
+      # Incluir o próprio employee
+      employee_ids << current_user.id
+      employee_ids = employee_ids.uniq
+      
+      # Calcular início e fim do mês atual
+      start_date = Date.current.beginning_of_month
+      end_date = Date.current.end_of_month.end_of_day
+      
+      # Buscar employees e calcular XP mensal
+      employees = User.where(user_type: :employee, id: employee_ids)
+      
+      employees_with_xp = employees.map do |employee|
+        monthly_xp = 0
+        
+        # XP de topic_exercise_attempts no mês
+        TopicExerciseAttempt.where(user: employee, created_at: start_date..end_date).each do |attempt|
+          monthly_xp += attempt.correct_answers * 10
+        end
+        
+        # XP de topic_summary_attempts no mês
+        TopicSummaryAttempt.where(user: employee, created_at: start_date..end_date).each do |attempt|
+          monthly_xp += attempt.correct_answers * 10
+        end
+        
+        {
+          employee: employee,
+          monthly_xp: monthly_xp
+        }
+      end
+      
+      # Ordenar por XP mensal (desc) e pegar top 5
+      employees_with_xp.sort_by! { |e| -e[:monthly_xp] }
+      top_5 = employees_with_xp.first(5)
+      
+      @ranking_funcionarios = top_5.map do |data|
+        employee = data[:employee]
+        xp = data[:monthly_xp]
+        
+        # Calcular nível baseado na experiência total (não mensal)
+        def xp_for_level(x)
+          (50.0 / 3) * (x**3 - 6*x**2 + 17*x - 12)
+        end
+        
+        total_xp = employee.experience || 0
+        level = 1
+        while total_xp >= xp_for_level(level + 1)
+          level += 1
+        end
+        
+        {
+          id: employee.id,
+          nome: employee.name || employee.email,
+          xp: xp,
+          nivel: level
+        }
+      end
+      
+      # Buscar minhas ações (apenas do employee atual)
+      @minhas_acoes = []
+      
+      # Buscar attempts de exercícios
+      TopicExerciseAttempt.where(user: current_user)
+                         .includes(:topic_exercise)
+                         .order(created_at: :desc)
+                         .limit(10)
+                         .each do |attempt|
+        @minhas_acoes << {
+          trilha: attempt.topic_exercise.trail.title,
+          pontos: attempt.correct_answers * 10,
+          numero_questoes: "#{attempt.correct_answers}/#{attempt.total_questions}",
+          tipo: "Exercício",
+          data: attempt.created_at
+        }
+      end
+      
+      # Buscar attempts de explicações
+      TopicSummaryAttempt.where(user: current_user)
+                         .includes(:topic_summary)
+                         .order(created_at: :desc)
+                         .limit(10)
+                         .each do |attempt|
+        @minhas_acoes << {
+          trilha: attempt.topic_summary.trail.title,
+          pontos: attempt.correct_answers * 10,
+          numero_questoes: "#{attempt.correct_answers}/#{attempt.total_questions}",
+          tipo: "Explicação",
+          data: attempt.created_at
+        }
+      end
+      
+      # Ordenar por data (mais recente primeiro) e limitar a 10
+      @minhas_acoes.sort_by! { |acao| -acao[:data].to_i }
+      @minhas_acoes = @minhas_acoes.first(10)
+      
+      # Estatísticas do employee (para substituir "Sem Engajamento")
+      # Contar tópicos únicos concluídos
+      topicos_concluidos = TrailDone.where(user: current_user).distinct.count(:code)
+      
+      @minhas_estatisticas = {
+        topicos_concluidos: topicos_concluidos,
+        total_pontos: current_user.experience || 0,
+        nivel_atual: @current_level
+      }
     end
   end
 

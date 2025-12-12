@@ -46,7 +46,9 @@ Rails.application.routes.draw do
     end
   end
   
-  devise_for :users
+  devise_for :users, controllers: {
+    registrations: 'users/registrations'
+  }
   get "home/index"
   get "rankings", to: "rankings#index", as: :rankings
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
