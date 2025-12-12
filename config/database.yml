@@ -90,7 +90,7 @@ production:
   primary: &primary_production
     <<: *default
     database: kapiva_corporativo_production
-    username: kapiva_corporativo
+    username: user_7e49dd6424b5
     password: <%= ENV["KAPIVA_CORPORATIVO_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
