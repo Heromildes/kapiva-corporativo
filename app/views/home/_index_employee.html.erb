@@ -124,7 +124,7 @@
                       Data
                     </th>
                     <th class="whitespace-nowrap px-4 py-3 sm:px-5 text-xs+ font-semibold uppercase text-slate-700 dark:text-navy-100">
-                      Tipo
+                      Tópico
                     </th>
                   </tr>
                 </thead>
@@ -161,15 +161,9 @@
                         <%= acao[:data].strftime("%d/%m/%Y") %>
                       </td>
                       <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                        <% if acao[:tipo] == "Exercício" %>
-                          <span class="tag bg-info py-1 px-2 text-white">
-                            Exercício
-                          </span>
-                        <% else %>
-                          <span class="tag bg-success py-1 px-2 text-white">
-                            Explicação
-                          </span>
-                        <% end %>
+                        <span class="font-medium text-slate-700 dark:text-navy-100">
+                          <%= acao[:topico] %>
+                        </span>
                       </td>
                     </tr>
                   <% end %>

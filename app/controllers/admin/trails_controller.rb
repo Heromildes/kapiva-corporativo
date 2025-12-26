@@ -2,7 +2,7 @@ require 'set'
 
 module Admin
   class TrailsController < BaseController
-    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :generate_point_explanation, :generate_exercise, :show_exercise, :check_generation_status, :trail_ranking]
+    before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :show_audio_summary, :generate_audio, :check_audio_status, :generate_point_explanation, :generate_exercise, :show_exercise, :check_generation_status, :trail_ranking]
 
     def index
       @trails = current_user.owned_trails.recent
@@ -598,6 +598,93 @@ module Admin
 
       # Buscar informações do tópico para contexto
       @topic = find_topic_in_steps(topic_uid)
+    end
+
+    def show_audio_summary
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        redirect_to admin_trail_path(@trail), alert: 'Explicação não encontrada.'
+        return
+      end
+
+      # Se os áudios não existem, mostra página de loading e inicia geração em background
+      unless @topic_summary.audios.attached?
+        # Verifica se já está gerando (pode ter um campo de status no futuro)
+        # Por enquanto, apenas mostra a página de loading
+        @generating = true
+        # Inicia a geração em background (via AJAX)
+        return
+      end
+
+      # Buscar informações do tópico para contexto
+      @topic = find_topic_in_steps(topic_uid)
+    end
+
+    def generate_audio
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        render json: { success: false, error: 'Explicação não encontrada.' }, status: :not_found
+        return
+      end
+
+      # Conta quantas explicações existem
+      explanation_count = 0
+      if @topic_summary.result.present?
+        content = @topic_summary.result.is_a?(String) ? JSON.parse(@topic_summary.result) : @topic_summary.result
+        if content['conteudo'] && content['conteudo'].is_a?(Array)
+          explanation_count = content['conteudo'].count { |item| item['tipo'] == 'explicacao' }
+        end
+      end
+
+      # Verifica se todos os áudios já foram gerados
+      audio_count = @topic_summary.audios.attached? ? @topic_summary.audios.count : 0
+      if explanation_count > 0 && audio_count >= explanation_count
+        render json: { success: true, audio_ready: true, url: show_audio_summary_admin_trail_path(@trail, topic_uid: topic_uid) }
+        return
+      end
+
+      # Gera o áudio
+      service = GenerateTopicAudio.new(topic_summary: @topic_summary)
+      result = service.call
+
+      if result[:success]
+        render json: { success: true, audio_ready: true, url: show_audio_summary_admin_trail_path(@trail, topic_uid: topic_uid) }
+      else
+        render json: { success: false, error: result[:error] }, status: :unprocessable_entity
+      end
+    end
+
+    def check_audio_status
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        render json: { success: false, error: 'Explicação não encontrada.' }, status: :not_found
+        return
+      end
+
+      # Conta quantas explicações existem
+      explanation_count = 0
+      if @topic_summary.result.present?
+        content = @topic_summary.result.is_a?(String) ? JSON.parse(@topic_summary.result) : @topic_summary.result
+        if content['conteudo'] && content['conteudo'].is_a?(Array)
+          explanation_count = content['conteudo'].count { |item| item['tipo'] == 'explicacao' }
+        end
+      end
+
+      # Verifica se todos os áudios foram gerados
+      audio_count = @topic_summary.audios.attached? ? @topic_summary.audios.count : 0
+      all_audios_ready = explanation_count > 0 && audio_count >= explanation_count
+
+      if all_audios_ready
+        render json: { success: true, audio_ready: true, url: show_audio_summary_admin_trail_path(@trail, topic_uid: topic_uid) }
+      else
+        render json: { success: true, audio_ready: false, progress: "#{audio_count}/#{explanation_count}" }
+      end
     end
 
     def generate_exercise

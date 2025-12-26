@@ -255,13 +255,15 @@ class HomeController < ApplicationController
       TopicExerciseAttempt.where(user: current_user)
                          .includes(:topic_exercise)
                          .order(created_at: :desc)
-                         .limit(10)
+                         .limit(5)
                          .each do |attempt|
+        trail = attempt.topic_exercise.trail
+        topic_name = find_topic_name_in_steps(trail, attempt.topic_exercise.topic_uid)
         @minhas_acoes << {
-          trilha: attempt.topic_exercise.trail.title,
+          trilha: trail.title,
+          topico: topic_name || 'Tópico desconhecido',
           pontos: attempt.correct_answers * 10,
           numero_questoes: "#{attempt.correct_answers}/#{attempt.total_questions}",
-          tipo: "Exercício",
           data: attempt.created_at
         }
       end
@@ -270,20 +272,22 @@ class HomeController < ApplicationController
       TopicSummaryAttempt.where(user: current_user)
                          .includes(:topic_summary)
                          .order(created_at: :desc)
-                         .limit(10)
+                         .limit(5)
                          .each do |attempt|
+        trail = attempt.topic_summary.trail
+        topic_name = find_topic_name_in_steps(trail, attempt.topic_summary.topic_uid)
         @minhas_acoes << {
-          trilha: attempt.topic_summary.trail.title,
+          trilha: trail.title,
+          topico: topic_name || 'Tópico desconhecido',
           pontos: attempt.correct_answers * 10,
           numero_questoes: "#{attempt.correct_answers}/#{attempt.total_questions}",
-          tipo: "Explicação",
           data: attempt.created_at
         }
       end
       
-      # Ordenar por data (mais recente primeiro) e limitar a 10
+      # Ordenar por data (mais recente primeiro) e limitar a 5
       @minhas_acoes.sort_by! { |acao| -acao[:data].to_i }
-      @minhas_acoes = @minhas_acoes.first(10)
+      @minhas_acoes = @minhas_acoes.first(5)
       
       # Estatísticas do employee (para substituir "Sem Engajamento")
       # Contar tópicos únicos concluídos
@@ -298,6 +302,20 @@ class HomeController < ApplicationController
   end
 
   private
+
+  def find_topic_name_in_steps(trail, topic_uid)
+    (trail.steps || []).each do |step|
+      (step['modules'] || []).each do |module_item|
+        (module_item['topics'] || []).each do |topic|
+          topic_id = (topic[:id] || topic['id']).to_s
+          if topic_id == topic_uid.to_s
+            return topic[:title] || topic['title'] || 'Tópico sem título'
+          end
+        end
+      end
+    end
+    nil
+  end
 
   def compute_level_progress
     xp = current_user.experience || 0

@@ -927,11 +927,11 @@
           removeTypingMessage(messageContent);
           showTypingMessage(messageContent);
           
-          // Após 2 segundos, avança para o próximo slide
+          // Após 1 segundo, avança para o próximo slide
           setTimeout(async () => {
             currentSlideIndex++;
             await renderCurrentSlide();
-          }, 2000);
+          }, 1000);
           return;
         }
       }

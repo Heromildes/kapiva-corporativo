@@ -1,0 +1,1156 @@
+<% content_for :title, "Ouvir Explicação - #{@topic_summary.content}" %>
+
+<style>
+  .chatbot-summary-container {
+    max-width: 1200px;
+    width: 95%;
+    margin: 2rem auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    min-height: 700px;
+  }
+
+  .chatbot-header {
+    padding: 20px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .chatbot-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .chatbot-header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chatbot-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .progress-indicators {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .progress-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    transition: all 0.3s ease;
+  }
+
+  .progress-indicator.active {
+    background: white;
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  .progress-indicator.completed {
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .chatbot-header .back-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    transition: background 0.2s;
+    text-decoration: none;
+  }
+
+  .chatbot-header .back-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .chatbot-messages {
+    flex: 1;
+    overflow: hidden;
+    padding: 30px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #f8fafc;
+    position: relative;
+  }
+
+  .message-slide {
+    width: 100%;
+    max-width: 100%;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 30px 40px;
+  }
+
+  .message-slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    position: relative;
+  }
+
+  .chatbot-messages::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .chatbot-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  .chatbot-messages::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+  }
+
+  .chatbot-messages::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+
+  .message {
+    display: flex;
+    gap: 10px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .message-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    color: white;
+  }
+
+  .message.exercicio .message-avatar {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  }
+
+  .message-content {
+    flex: 1;
+    max-width: 95%;
+    background: #f3f4f6;
+    padding: 20px 24px;
+    border-radius: 18px 18px 18px 4px;
+  }
+
+  .message-content h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  .kapiva-image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+  }
+
+  .kapiva-image {
+    max-width: 300px;
+    max-height: 300px;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .audio-player-wrapper {
+    width: 100%;
+    margin: 20px 0;
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .custom-audio-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .audio-play-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(34, 197, 94, 0.3);
+  }
+
+  .audio-play-btn:hover {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(34, 197, 94, 0.4);
+  }
+
+  .audio-play-btn:active {
+    transform: scale(0.95);
+  }
+
+  .audio-play-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .audio-controls {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .audio-time-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 600;
+  }
+
+  .audio-progress-container {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .audio-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+    border-radius: 3px;
+    transition: width 0.1s linear;
+    position: relative;
+  }
+
+  .audio-progress-bar::after {
+    content: '';
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    background: white;
+    border: 2px solid #22c55e;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .audio-speed-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .audio-speed-btn {
+    min-width: 45px;
+    height: 28px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid #d1d5db;
+    color: #6b7280;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 10px;
+  }
+
+  .audio-speed-btn:hover {
+    background: #f9fafb;
+    border-color: #9ca3af;
+    color: #4b5563;
+  }
+
+  .audio-speed-btn.active {
+    background: #f3f4f6;
+    border-color: #22c55e;
+    color: #22c55e;
+    font-weight: 600;
+  }
+
+  .hidden-audio {
+    display: none;
+  }
+
+  .exercicio-opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .exercicio-opcao {
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-size: 15px;
+    color: #1f2937;
+  }
+
+  .exercicio-opcao:hover:not(:disabled) {
+    background: #f9fafb;
+    border-color: #22c55e;
+    transform: translateX(5px);
+  }
+
+  .exercicio-opcao:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .exercicio-opcao.correta {
+    background: #d1fae5;
+    border-color: #22c55e;
+    color: #065f46;
+  }
+
+  .exercicio-opcao.incorreta {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+
+  .exercicio-explicacao {
+    margin-top: 12px;
+    padding: 15px;
+    background: #dbeafe;
+    border-radius: 10px;
+    border-left: 4px solid #3b82f6;
+  }
+
+  .exercicio-explicacao .label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e40af;
+    margin-bottom: 8px;
+  }
+
+  .exercicio-explicacao .texto {
+    font-size: 14px;
+    color: #1e40af;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .continue-btn-small {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .message-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .continue-btn-small:hover {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(34, 197, 94, 0.3);
+  }
+
+  .continue-btn-small:active {
+    transform: translateY(0);
+  }
+
+  .continue-btn-small:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .completion-message {
+    text-align: center;
+    padding: 20px;
+    background: #f3f4f6;
+    border-radius: 10px;
+    margin: 10px 0;
+  }
+
+  .completion-message p {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .kapiva-typing-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #f3f4f6;
+    border-radius: 18px 18px 18px 4px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #6b7280;
+    font-style: italic;
+  }
+
+  .kapiva-typing-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .kapiva-typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #9ca3af;
+    animation: typing 1.4s infinite;
+    display: inline-block;
+  }
+
+  .kapiva-typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .kapiva-typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes typing {
+    0%, 60%, 100% {
+      transform: translateY(0);
+      opacity: 0.7;
+    }
+    30% {
+      transform: translateY(-10px);
+      opacity: 1;
+    }
+  }
+</style>
+
+<main class="main-content w-full px-[var(--margin-x)] pb-8" style="min-h-screen; background: #f1f5f9;">
+  <% 
+    # Conta quantas explicações existem no conteúdo
+    explanation_count = 0
+    if @topic_summary.result.present?
+      content = @topic_summary.result.is_a?(String) ? JSON.parse(@topic_summary.result) : @topic_summary.result
+      if content['conteudo'] && content['conteudo'].is_a?(Array)
+        explanation_count = content['conteudo'].count { |item| item['tipo'] == 'explicacao' }
+      end
+    end
+    all_audios_generated = @topic_summary.audios.attached? && @topic_summary.audios.count >= explanation_count
+  %>
+  <% if @generating || (@topic_summary.result.present? && !all_audios_generated) %>
+    <!-- Loading state -->
+    <div class="chatbot-summary-container">
+      <div class="chatbot-header">
+        <div class="chatbot-header-top">
+          <div class="chatbot-header-content">
+            <h2><%= @topic_summary.subject %> – <%= @topic_summary.content %></h2>
+          </div>
+          <%= link_to employee_trail_path(@trail), class: "back-btn", data: { turbo: false } do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          <% end %>
+        </div>
+      </div>
+      <div class="chatbot-messages" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 500px;">
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; margin: 0 auto 20px; border: 4px solid #e5e7eb; border-top-color: #22c55e; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+          <h3 style="font-size: 20px; font-weight: 600; color: #1f2937; margin-bottom: 10px;">Gerando áudio...</h3>
+          <p style="font-size: 14px; color: #6b7280;">Por favor, aguarde enquanto o áudio é gerado.</p>
+        </div>
+      </div>
+    </div>
+    <style>
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+    <script>
+      (function() {
+        const topicUid = '<%= params[:topic_uid] %>';
+        const trailId = '<%= @trail.id %>';
+        let checkCount = 0;
+        const maxChecks = 60;
+        
+        fetch(`/employee/trails/${trailId}/generate_audio?topic_uid=${topicUid}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+            'Accept': 'application/json'
+          }
+        }).catch(err => {
+          console.error('Erro ao iniciar geração:', err);
+        });
+        
+        function checkAudioStatus() {
+          checkCount++;
+          
+          if (checkCount > maxChecks) {
+            document.querySelector('.chatbot-messages').innerHTML = `
+              <div style="text-align: center;">
+                <p style="color: #ef4444; font-size: 16px; margin-bottom: 20px;">O áudio está demorando mais que o esperado.</p>
+                <button onclick="location.reload()" style="background: #22c55e; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;">Tentar novamente</button>
+              </div>
+            `;
+            return;
+          }
+          
+          fetch(`/employee/trails/${trailId}/check_audio_status?topic_uid=${topicUid}`, {
+            method: 'GET',
+            headers: {
+              'Accept': 'application/json',
+              'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success && data.audio_ready) {
+              window.location.href = data.url;
+            } else {
+              setTimeout(checkAudioStatus, 5000);
+            }
+          })
+          .catch(err => {
+            console.error('Erro ao verificar status:', err);
+            setTimeout(checkAudioStatus, 5000);
+          });
+        }
+        
+        setTimeout(checkAudioStatus, 3000);
+      })();
+    </script>
+  <% elsif @topic_summary.result.present? && @topic_summary.audios.attached? %>
+    <% summary_json = @topic_summary.result %>
+    <% audio_urls = @topic_summary.audios.map { |audio| rails_blob_path(audio, only_path: true) } %>
+    
+    <div class="chatbot-summary-container" id="chatbotContainer">
+      <!-- Cabeçalho -->
+      <div class="chatbot-header">
+        <div class="chatbot-header-top">
+          <div class="chatbot-header-content">
+            <h2><%= @topic_summary.subject %> – <%= @topic_summary.content %></h2>
+          </div>
+          <%= link_to employee_trail_path(@trail), class: "back-btn", data: { turbo: false } do %>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          <% end %>
+        </div>
+        <div class="progress-indicators" id="progressIndicators"></div>
+      </div>
+
+      <!-- Área de Mensagens -->
+      <div class="chatbot-messages" id="chatMessages"></div>
+    </div>
+    
+    <!-- JSON Data (hidden) -->
+    <script type="application/json" id="chatbot-content-data"><%= raw summary_json.to_json %></script>
+    <script type="application/json" id="audio-urls-data"><%= raw audio_urls.to_json %></script>
+    <script type="application/json" id="kapiva-images-data"><%= raw (5..12).map { |n| image_path("kapiva-images/#{n}.png") }.to_json %></script>
+  <% else %>
+    <div class="card mt-8" style="max-width: 900px; margin: 2rem auto;">
+      <p class="text-center py-8">Áudio não disponível. <%= link_to "Gerar áudio", generate_audio_employee_trail_path(@trail, topic_uid: params[:topic_uid]), method: :post, class: "text-success" %></p>
+    </div>
+  <% end %>
+</main>
+
+<script>
+(function() {
+  console.log('Audio chatbot script starting...');
+  
+  const container = document.getElementById('chatbotContainer');
+  if (!container) {
+    console.error('Chatbot container not found');
+    return;
+  }
+
+  const chatMessages = document.getElementById('chatMessages');
+  if (!chatMessages) {
+    console.error('Chat messages container not found');
+    return;
+  }
+  
+  const contentScript = document.getElementById('chatbot-content-data');
+  const audioUrlsScript = document.getElementById('audio-urls-data');
+  const imagesScript = document.getElementById('kapiva-images-data');
+  
+  if (!contentScript || !audioUrlsScript || !imagesScript) {
+    console.error('Dados não encontrados');
+    chatMessages.innerHTML = '<div class="message"><div class="message-content"><p style="color: #ef4444;">Erro: Dados do conteúdo não encontrados.</p></div></div>';
+    return;
+  }
+  
+  let content;
+  let audioUrls;
+  let kapivaImageUrls;
+  try {
+    let jsonText = contentScript.textContent.trim();
+    jsonText = jsonText.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+    content = JSON.parse(jsonText);
+    audioUrls = JSON.parse(audioUrlsScript.textContent.trim());
+    kapivaImageUrls = JSON.parse(imagesScript.textContent.trim());
+    console.log('Content parsed successfully. Conteudo length:', content.conteudo ? content.conteudo.length : 0);
+    console.log('Audio URLs:', audioUrls);
+  } catch (e) {
+    console.error('Error parsing chatbot content:', e);
+    const errorMsg = e.message || 'Erro desconhecido';
+    chatMessages.innerHTML = '<div class="message"><div class="message-content"><p style="color: #ef4444;">Erro ao carregar conteúdo. Por favor, recarregue a página.</p><p style="font-size: 12px; color: #9ca3af; margin-top: 8px;">' + errorMsg + '</p></div></div>';
+    return;
+  }
+
+  let messages = [];
+  let currentSlideIndex = 0;
+  let kapivaImages = kapivaImageUrls;
+  let currentImageIndex = Math.floor(Math.random() * kapivaImages.length);
+  let explanationIndex = 0; // Índice para rastrear qual explicação estamos (para pegar o áudio correto)
+
+  if (!content.conteudo || !Array.isArray(content.conteudo)) {
+    console.error('Invalid content structure:', content);
+    chatMessages.innerHTML = '<div class="message"><div class="message-content"><p style="color: #ef4444;">Erro: Estrutura de conteúdo inválida. Esperado: { conteudo: [...] }</p></div></div>';
+    return;
+  }
+
+  function setupAudioPlayer(audio, playBtn, progressBar, progressContainer, timeInfo, speedBtn) {
+    const playIcon = playBtn.querySelector('.play-icon');
+    const pauseIcon = playBtn.querySelector('.pause-icon');
+    const currentTimeSpan = timeInfo.querySelector('.current-time');
+    const durationSpan = timeInfo.querySelector('.duration');
+    
+    // Velocidades disponíveis
+    const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+    let currentSpeedIndex = 2; // Começa em 1x (índice 2)
+    audio.playbackRate = speeds[currentSpeedIndex];
+    
+    // Formata tempo
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    // Atualiza progresso
+    function updateProgress() {
+      if (audio.duration) {
+        const percent = (audio.currentTime / audio.duration) * 100;
+        progressBar.style.width = percent + '%';
+        currentTimeSpan.textContent = formatTime(audio.currentTime);
+      }
+    }
+    
+    // Carrega duração quando disponível
+    audio.addEventListener('loadedmetadata', () => {
+      durationSpan.textContent = formatTime(audio.duration);
+    });
+    
+    // Atualiza tempo durante reprodução
+    audio.addEventListener('timeupdate', updateProgress);
+    
+    // Atualiza botão play/pause
+    audio.addEventListener('play', () => {
+      if (playIcon) playIcon.style.display = 'none';
+      if (pauseIcon) pauseIcon.style.display = 'block';
+    });
+    
+    audio.addEventListener('pause', () => {
+      if (playIcon) playIcon.style.display = 'block';
+      if (pauseIcon) pauseIcon.style.display = 'none';
+    });
+    
+    // Botão play/pause
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+    
+    // Clique na barra de progresso
+    progressContainer.addEventListener('click', (e) => {
+      const rect = progressContainer.getBoundingClientRect();
+      const percent = (e.clientX - rect.left) / rect.width;
+      audio.currentTime = percent * audio.duration;
+    });
+    
+    // Controle de velocidade
+    if (speedBtn) {
+      speedBtn.addEventListener('click', () => {
+        currentSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
+        const newSpeed = speeds[currentSpeedIndex];
+        audio.playbackRate = newSpeed;
+        speedBtn.textContent = newSpeed + 'x';
+        speedBtn.setAttribute('data-speed', newSpeed);
+        
+        // Atualiza visual do botão
+        document.querySelectorAll('.audio-speed-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        speedBtn.classList.add('active');
+      });
+    }
+  }
+
+  function init() {
+    explanationIndex = 0; // Reset do índice de explicações
+    console.log('Initializing audio chatbot with contentData:', content.conteudo);
+    console.log('Audio URLs available:', audioUrls);
+    if (content.conteudo && content.conteudo.length > 0) {
+      if (content.conteudo[0].tipo === 'explicacao') {
+        content.conteudo.forEach((item) => {
+          const message = {
+            ...item,
+            respondido: false,
+            respostaSelecionada: null
+          };
+          messages.push(message);
+        });
+        currentSlideIndex = 0;
+        renderProgressIndicators();
+        renderCurrentSlide();
+      } else {
+        console.error('First item is not an explicacao:', content.conteudo[0]);
+        chatMessages.innerHTML = '<div class="message"><div class="message-content"><p style="color: #ef4444;">Erro: Conteúdo inválido. Primeiro item deve ser uma explicação.</p></div></div>';
+      }
+    } else {
+      console.error('No valid content found.');
+      chatMessages.innerHTML = '<div class="message"><div class="message-content"><p style="color: #ef4444;">Nenhum conteúdo disponível.</p></div></div>';
+    }
+  }
+
+  function renderProgressIndicators() {
+    const indicatorsContainer = document.getElementById('progressIndicators');
+    if (!indicatorsContainer) return;
+    
+    indicatorsContainer.innerHTML = '';
+    const totalSlides = messages.length;
+    
+    for (let i = 0; i < totalSlides; i++) {
+      const indicator = document.createElement('div');
+      indicator.className = 'progress-indicator';
+      if (i === currentSlideIndex) {
+        indicator.classList.add('active');
+      } else if (i < currentSlideIndex) {
+        indicator.classList.add('completed');
+      }
+      indicatorsContainer.appendChild(indicator);
+    }
+  }
+
+  function renderCurrentSlide() {
+    chatMessages.innerHTML = '';
+    
+    if (currentSlideIndex >= 0 && currentSlideIndex < messages.length) {
+      const message = messages[currentSlideIndex];
+      const isLastMessage = currentSlideIndex === messages.length - 1;
+      
+      const slideDiv = document.createElement('div');
+      slideDiv.className = 'message-slide active';
+      
+      if (message.tipo === 'explicacao') {
+        renderExplicacaoAudio(message, currentSlideIndex, isLastMessage, slideDiv);
+      } else if (message.tipo === 'exercicio') {
+        renderExercicio(message, currentSlideIndex, isLastMessage, slideDiv);
+      }
+      
+      chatMessages.appendChild(slideDiv);
+    }
+    
+    renderProgressIndicators();
+  }
+
+  function renderExplicacaoAudio(message, index, isLastMessage = false, container = null) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message';
+    
+    const targetContainer = container || chatMessages;
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.innerHTML = '💡';
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    
+    const title = document.createElement('h3');
+    title.textContent = message.titulo;
+    content.appendChild(title);
+    
+    // Imagem da Kapiva (aleatória para cada explicação)
+    const imageUrl = kapivaImages[currentImageIndex];
+    currentImageIndex = (currentImageIndex + 1) % kapivaImages.length;
+    
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'kapiva-image-container';
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = 'Kapiva';
+    img.className = 'kapiva-image';
+    imageContainer.appendChild(img);
+    content.appendChild(imageContainer);
+    
+    // Player de áudio customizado - usa o áudio correto baseado no índice da explicação
+    const audioWrapper = document.createElement('div');
+    audioWrapper.className = 'audio-player-wrapper';
+    
+    // Pega o áudio correto para esta explicação
+    const currentAudioUrl = audioUrls[explanationIndex] || null;
+    explanationIndex++; // Incrementa para a próxima explicação
+    
+    if (!currentAudioUrl) {
+      console.warn('Áudio não encontrado para explicação', explanationIndex - 1);
+    }
+    
+    // Áudio oculto para controle
+    const audio = document.createElement('audio');
+    audio.className = 'hidden-audio';
+    audio.preload = 'metadata';
+    if (currentAudioUrl) {
+      const source = document.createElement('source');
+      source.src = currentAudioUrl;
+      source.type = 'audio/mpeg';
+      audio.appendChild(source);
+    }
+    audioWrapper.appendChild(audio);
+    
+    // Player customizado
+    const customPlayer = document.createElement('div');
+    customPlayer.className = 'custom-audio-player';
+    customPlayer.setAttribute('data-audio-id', `audio-${index}`);
+    
+    // Botão play/pause
+    const playBtn = document.createElement('button');
+    playBtn.className = 'audio-play-btn';
+    playBtn.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="play-icon">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="pause-icon" style="display: none;">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" />
+      </svg>
+    `;
+    
+    // Controles
+    const controls = document.createElement('div');
+    controls.className = 'audio-controls';
+    
+    // Barra de progresso
+    const progressContainer = document.createElement('div');
+    progressContainer.className = 'audio-progress-container';
+    const progressBar = document.createElement('div');
+    progressBar.className = 'audio-progress-bar';
+    progressBar.style.width = '0%';
+    progressContainer.appendChild(progressBar);
+    
+    // Informações de tempo
+    const timeInfo = document.createElement('div');
+    timeInfo.className = 'audio-time-info';
+    timeInfo.innerHTML = '<span class="current-time">0:00</span><span class="duration">0:00</span>';
+    
+    controls.appendChild(timeInfo);
+    controls.appendChild(progressContainer);
+    
+    // Controle de velocidade
+    const speedContainer = document.createElement('div');
+    speedContainer.className = 'audio-speed-container';
+    const speedBtn = document.createElement('button');
+    speedBtn.className = 'audio-speed-btn active';
+    speedBtn.textContent = '1x';
+    speedBtn.setAttribute('data-speed', '1');
+    speedContainer.appendChild(speedBtn);
+    
+    customPlayer.appendChild(playBtn);
+    customPlayer.appendChild(controls);
+    customPlayer.appendChild(speedContainer);
+    audioWrapper.appendChild(customPlayer);
+    content.appendChild(audioWrapper);
+    
+    // Event listeners para o player
+    setupAudioPlayer(audio, playBtn, progressBar, progressContainer, timeInfo, speedBtn);
+    
+    // Botão Continuar
+    if (isLastMessage) {
+      const completionDiv = document.createElement('div');
+      completionDiv.className = 'completion-message';
+      completionDiv.innerHTML = `
+        <p>Você completou este conteúdo! 🎉</p>
+        <a href="<%= employee_trail_path(@trail) %>" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 500;">
+          <span>Voltar para a trilha</span>
+        </a>
+      `;
+      content.appendChild(completionDiv);
+    } else {
+      const continueBtn = document.createElement('button');
+      continueBtn.className = 'continue-btn-small';
+      continueBtn.innerHTML = `
+        <span>Continuar</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      `;
+      continueBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        continueChat();
+      };
+      content.appendChild(continueBtn);
+    }
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(content);
+    
+    if (container) {
+      container.appendChild(messageDiv);
+    } else {
+      targetContainer.appendChild(messageDiv);
+    }
+  }
+
+  function renderExercicio(message, index, isLastMessage = false, container = null) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message exercicio';
+    
+    const targetContainer = container || chatMessages;
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.innerHTML = '📝';
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    
+    const title = document.createElement('h3');
+    title.textContent = message.pergunta;
+    content.appendChild(title);
+    
+    const opcoesDiv = document.createElement('div');
+    opcoesDiv.className = 'exercicio-opcoes';
+    
+    message.opcoes.forEach((opcao, opcaoIndex) => {
+      const btn = document.createElement('button');
+      btn.className = 'exercicio-opcao';
+      btn.textContent = opcao;
+      btn.disabled = message.respondido;
+      
+      if (message.respondido) {
+        if (opcaoIndex === message.resposta_correta) {
+          btn.classList.add('correta');
+        } else if (opcaoIndex === message.respostaSelecionada) {
+          btn.classList.add('incorreta');
+        }
+      }
+      
+      btn.onclick = () => selectAnswer(currentSlideIndex, opcaoIndex);
+      opcoesDiv.appendChild(btn);
+    });
+    
+    content.appendChild(opcoesDiv);
+    
+    if (message.respondido) {
+      const explicacaoDiv = document.createElement('div');
+      explicacaoDiv.className = 'exercicio-explicacao';
+      
+      const label = document.createElement('div');
+      label.className = 'label';
+      label.textContent = 'Explicação:';
+      explicacaoDiv.appendChild(label);
+      
+      const texto = document.createElement('div');
+      texto.className = 'texto';
+      texto.textContent = message.explicacao;
+      explicacaoDiv.appendChild(texto);
+      
+      content.appendChild(explicacaoDiv);
+      
+      if (isLastMessage) {
+        const completionDiv = document.createElement('div');
+        completionDiv.className = 'completion-message';
+        completionDiv.innerHTML = `
+          <p>Você completou este conteúdo! 🎉</p>
+          <a href="<%= employee_trail_path(@trail) %>" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 500;">
+            <span>Voltar para a trilha</span>
+          </a>
+        `;
+        content.appendChild(completionDiv);
+      } else {
+        const continueBtn = document.createElement('button');
+        continueBtn.className = 'continue-btn-small';
+        continueBtn.innerHTML = `
+          <span>Continuar</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        `;
+        continueBtn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          continueChat();
+        };
+        content.appendChild(continueBtn);
+      }
+    }
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(content);
+    
+    if (container) {
+      container.appendChild(messageDiv);
+    } else {
+      chatMessages.appendChild(messageDiv);
+    }
+  }
+
+  function showTypingMessage(container) {
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'kapiva-typing-message';
+    typingDiv.innerHTML = `
+      <span>A Kapiva está digitando</span>
+      <div class="kapiva-typing-dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    `;
+    container.appendChild(typingDiv);
+  }
+
+  function removeTypingMessage(container) {
+    const typingMessage = container.querySelector('.kapiva-typing-message');
+    if (typingMessage) {
+      typingMessage.remove();
+    }
+  }
+
+  function continueChat() {
+    const mainMessages = messages;
+    
+    if (currentSlideIndex >= mainMessages.length - 1) {
+      return;
+    }
+    
+    // Mostra mensagem de digitando no slide atual
+    setTimeout(() => {
+      const currentSlide = chatMessages.querySelector('.message-slide.active');
+      
+      if (currentSlide) {
+        const messageDiv = currentSlide.querySelector('.message');
+        const messageContent = messageDiv ? messageDiv.querySelector('.message-content') : currentSlide.querySelector('.message-content');
+        
+        if (messageContent) {
+          // Remove mensagem de digitando anterior se existir
+          removeTypingMessage(messageContent);
+          showTypingMessage(messageContent);
+          
+          // Após 1 segundo, avança para o próximo slide
+          setTimeout(() => {
+            currentSlideIndex++;
+            renderCurrentSlide();
+          }, 1000);
+          return;
+        }
+      }
+      
+      // Se não encontrou o elemento, avança imediatamente (fallback)
+      currentSlideIndex++;
+      renderCurrentSlide();
+    }, 10);
+  }
+
+  function selectAnswer(slideIndex, answerIndex) {
+    const message = messages[slideIndex];
+    if (!message || message.respondido) return;
+
+    message.respostaSelecionada = answerIndex;
+    message.respondido = true;
+    renderCurrentSlide();
+  }
+
+  window.continueChat = continueChat;
+  window.selectAnswer = selectAnswer;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    setTimeout(init, 100);
+  }
+})();
+</script>

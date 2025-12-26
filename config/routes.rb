@@ -18,6 +18,9 @@ Rails.application.routes.draw do
         post 'toggle_topic', to: 'trails#toggle_topic', as: :toggle_topic
         post 'generate_summary', to: 'trails#generate_summary', as: :generate_summary
         get 'show_summary', to: 'trails#show_summary', as: :show_summary
+        get 'show_audio_summary', to: 'trails#show_audio_summary', as: :show_audio_summary
+        post 'generate_audio', to: 'trails#generate_audio', as: :generate_audio
+        get 'check_audio_status', to: 'trails#check_audio_status', as: :check_audio_status
         post 'generate_point_explanation', to: 'trails#generate_point_explanation', as: :generate_point_explanation
         post 'generate_exercise', to: 'trails#generate_exercise', as: :generate_exercise
         get 'show_exercise', to: 'trails#show_exercise', as: :show_exercise
@@ -37,6 +40,9 @@ Rails.application.routes.draw do
     resources :trails, only: [:index, :show] do
       member do
         get 'show_summary', to: 'trails#show_summary', as: :show_summary
+        get 'show_audio_summary', to: 'trails#show_audio_summary', as: :show_audio_summary
+        post 'generate_audio', to: 'trails#generate_audio', as: :generate_audio
+        get 'check_audio_status', to: 'trails#check_audio_status', as: :check_audio_status
         get 'show_exercise', to: 'trails#show_exercise', as: :show_exercise
         post 'generate_point_explanation', to: 'trails#generate_point_explanation', as: :generate_point_explanation
         post 'save_exercise_result', to: 'trails#save_exercise_result', as: :save_exercise_result
@@ -49,6 +55,28 @@ Rails.application.routes.draw do
   devise_for :users, controllers: {
     registrations: 'users/registrations'
   }
+  
+  # API routes
+  namespace :api do
+    namespace :v1 do
+      post 'sessions', to: 'sessions#create'
+      delete 'sessions', to: 'sessions#destroy'
+      get 'sessions', to: 'sessions#show'
+      resources :trails, only: [:index, :show] do
+        member do
+          get 'summary', to: 'trails#summary'
+          get 'audio_summary', to: 'trails#audio_summary'
+          get 'exercise', to: 'trails#exercise'
+          post 'generate_point_explanation', to: 'trails#generate_point_explanation'
+          post 'save_summary_result', to: 'trails#save_summary_result'
+          post 'save_exercise_result', to: 'trails#save_exercise_result'
+        end
+      end
+      get 'home', to: 'home#index'
+      resources :rankings, only: [:index]
+    end
+  end
+  
   get "home/index"
   get "rankings", to: "rankings#index", as: :rankings
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

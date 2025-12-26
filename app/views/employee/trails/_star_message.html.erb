@@ -12,7 +12,7 @@
   <div class="mt-2 flex-1 pt-2 text-start text-white sm:mt-0 sm:text-left">
     <!-- 1) Saudação -->
     <h3 class="text-center sm:text-left text-xl">
-      Olá, <span class="font-semibold"><%= current_user.name.split.first %></span>
+      Olá, <span class="font-semibold"><%= current_user.name.split.first(2).join(' ') %></span>
     </h3>
 
     <!-- 2) Barra de nível -->

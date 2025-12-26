@@ -89,7 +89,11 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    url: <%= ENV.fetch("DATABASE_URL") %>
+    <% if ENV["DATABASE_URL"].present? %>
+    url: <%= ENV["DATABASE_URL"] %>
+    <% else %>
+    database: kapiva_corporativo_production
+    <% end %>
   cache:
     <<: *primary_production
     database: kapiva_corporativo_production_cache

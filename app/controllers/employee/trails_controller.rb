@@ -4,7 +4,7 @@ module Employee
   class TrailsController < ApplicationController
     before_action :authenticate_user!
     before_action :ensure_employee
-    before_action :set_trail, only: [:show, :show_summary, :show_exercise, :generate_point_explanation, :save_exercise_result, :save_summary_result, :trail_ranking]
+    before_action :set_trail, only: [:show, :show_summary, :show_audio_summary, :generate_audio, :check_audio_status, :show_exercise, :generate_point_explanation, :save_exercise_result, :save_summary_result, :trail_ranking]
 
     def index
       # Buscar trilhas compartilhadas diretamente com o employee
@@ -112,6 +112,105 @@ module Employee
 
       # Verificar se já existe uma tentativa (primeira tentativa já foi salva)
       @existing_attempt = @topic_summary.topic_summary_attempts.find_by(user: current_user)
+    end
+
+    def show_audio_summary
+      # Verificar se o employee tem acesso a esta trilha
+      unless has_access_to_trail?(@trail)
+        redirect_to employee_trails_path, alert: 'Você não tem acesso a esta trilha.'
+        return
+      end
+      
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        redirect_to employee_trail_path(@trail), alert: 'Explicação não encontrada.'
+        return
+      end
+
+      # Se os áudios não existem, mostra página de loading
+      unless @topic_summary.audios.attached?
+        @generating = true
+        return
+      end
+    end
+
+    def generate_audio
+      # Verificar se o employee tem acesso a esta trilha
+      unless has_access_to_trail?(@trail)
+        render json: { success: false, error: 'Acesso negado.' }, status: :forbidden
+        return
+      end
+      
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        render json: { success: false, error: 'Explicação não encontrada.' }, status: :not_found
+        return
+      end
+
+      # Conta quantas explicações existem
+      explanation_count = 0
+      if @topic_summary.result.present?
+        content = @topic_summary.result.is_a?(String) ? JSON.parse(@topic_summary.result) : @topic_summary.result
+        if content['conteudo'] && content['conteudo'].is_a?(Array)
+          explanation_count = content['conteudo'].count { |item| item['tipo'] == 'explicacao' }
+        end
+      end
+
+      # Verifica se todos os áudios já foram gerados
+      audio_count = @topic_summary.audios.attached? ? @topic_summary.audios.count : 0
+      if explanation_count > 0 && audio_count >= explanation_count
+        render json: { success: true, audio_ready: true, url: show_audio_summary_employee_trail_path(@trail, topic_uid: topic_uid) }
+        return
+      end
+
+      # Gera o áudio
+      service = GenerateTopicAudio.new(topic_summary: @topic_summary)
+      result = service.call
+
+      if result[:success]
+        render json: { success: true, audio_ready: true, url: show_audio_summary_employee_trail_path(@trail, topic_uid: topic_uid) }
+      else
+        render json: { success: false, error: result[:error] }, status: :unprocessable_entity
+      end
+    end
+
+    def check_audio_status
+      # Verificar se o employee tem acesso a esta trilha
+      unless has_access_to_trail?(@trail)
+        render json: { success: false, error: 'Acesso negado.' }, status: :forbidden
+        return
+      end
+      
+      topic_uid = params[:topic_uid]
+      @topic_summary = @trail.topic_summaries.find_by(topic_uid: topic_uid)
+      
+      unless @topic_summary
+        render json: { success: false, error: 'Explicação não encontrada.' }, status: :not_found
+        return
+      end
+
+      # Conta quantas explicações existem
+      explanation_count = 0
+      if @topic_summary.result.present?
+        content = @topic_summary.result.is_a?(String) ? JSON.parse(@topic_summary.result) : @topic_summary.result
+        if content['conteudo'] && content['conteudo'].is_a?(Array)
+          explanation_count = content['conteudo'].count { |item| item['tipo'] == 'explicacao' }
+        end
+      end
+
+      # Verifica se todos os áudios foram gerados
+      audio_count = @topic_summary.audios.attached? ? @topic_summary.audios.count : 0
+      all_audios_ready = explanation_count > 0 && audio_count >= explanation_count
+
+      if all_audios_ready
+        render json: { success: true, audio_ready: true, url: show_audio_summary_employee_trail_path(@trail, topic_uid: topic_uid) }
+      else
+        render json: { success: true, audio_ready: false, progress: "#{audio_count}/#{explanation_count}" }
+      end
     end
 
     def show_exercise
