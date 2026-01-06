@@ -201,6 +201,47 @@
   <% if @trails.any? %>
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <% @trails.each do |trail| %>
+        <% 
+          # Calcular funcionários atribuídos (diretamente + via grupos)
+          funcionarios_atribuidos = trail.employees.count
+          trail.employee_groups.each do |group|
+            funcionarios_atribuidos += group.employees.count
+          end
+          
+          # Calcular funcionários que concluíram a trilha por completo (todos os tópicos)
+          topic_ids = []
+          (trail.steps || []).each do |step|
+            (step['modules'] || []).each do |module_item|
+              (module_item['topics'] || []).each do |topic|
+                topic_ids << (topic[:id] || topic['id']).to_s
+              end
+            end
+          end
+          
+          # IDs de todos os employees com acesso à trilha
+          employee_ids_with_access = trail.employees.pluck(:id)
+          trail.employee_groups.each do |group|
+            employee_ids_with_access.concat(group.employees.pluck(:id))
+          end
+          employee_ids_with_access = employee_ids_with_access.uniq
+          
+          # Contar employees que completaram TODOS os tópicos da trilha
+          funcionarios_concluidos = 0
+          if topic_ids.any? && employee_ids_with_access.any?
+            employees_with_access = User.where(user_type: :employee, id: employee_ids_with_access)
+            
+            employees_with_access.each do |employee|
+              # Verificar se o employee completou todos os tópicos
+              completed_topics = employee.trail_dones.where(code: topic_ids).pluck(:code)
+              if completed_topics.length == topic_ids.length
+                funcionarios_concluidos += 1
+              end
+            end
+          end
+          
+          # Calcular percentual de conclusão completa
+          percentual_conclusao = funcionarios_atribuidos > 0 ? ((funcionarios_concluidos.to_f / funcionarios_atribuidos) * 100).round(1) : 0
+        %>
         <div class="card p-6">
           <div class="flex items-start justify-between">
             <div class="flex items-start space-x-3">
@@ -225,6 +266,26 @@
               <%= trail.description.truncate(100) %>
             </p>
           <% end %>
+          
+          <div class="mt-4 space-y-2">
+            <div class="flex items-center justify-between text-xs+">
+              <span class="text-slate-500 dark:text-navy-200 font-medium">Funcionários atribuídos:</span>
+              <span class="font-medium text-slate-700 dark:text-navy-100"><%= funcionarios_atribuidos %></span>
+            </div>
+            <div class="flex items-center justify-between text-xs+">
+              <span class="text-slate-500 dark:text-navy-200 font-medium">Concluíram a trilha:</span>
+              <span class="font-medium text-success dark:text-success-light"><%= funcionarios_concluidos %></span>
+            </div>
+            <div class="flex items-center justify-between text-xs+">
+              <span class="text-slate-500 dark:text-navy-200 font-medium">Taxa de conclusão:</span>
+              <span class="font-medium text-slate-700 dark:text-navy-100"><%= percentual_conclusao %>%</span>
+            </div>
+            <div class="mt-2">
+              <div class="flex h-2 overflow-hidden rounded-full bg-slate-150 dark:bg-navy-700">
+                <div class="flex flex-col justify-center rounded-full bg-success text-center text-white text-xs" style="width: <%= percentual_conclusao %>%"></div>
+              </div>
+            </div>
+          </div>
           
           <div class="mt-4 flex items-center justify-between pt-4 border-t border-slate-200 dark:border-navy-500">
             <span class="text-xs text-slate-500 dark:text-navy-400">
