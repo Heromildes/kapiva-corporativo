@@ -5,7 +5,8 @@ module Admin
     before_action :set_trail, only: [:show, :edit, :update, :destroy, :create_step, :update_step, :delete_step, :create_module, :update_module, :delete_module, :create_topic, :update_topic, :delete_topic, :toggle_topic, :generate_summary, :show_summary, :show_audio_summary, :generate_audio, :check_audio_status, :generate_point_explanation, :generate_exercise, :show_exercise, :check_generation_status, :trail_ranking]
 
     def index
-      @trails = current_user.owned_trails.recent
+      # Apenas trilhas que já foram completamente geradas (summaries_generated_at presente)
+      @trails = current_user.owned_trails.where.not(summaries_generated_at: nil).recent
     end
 
     def new

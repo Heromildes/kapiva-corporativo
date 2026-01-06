@@ -4,7 +4,8 @@ class HomeController < ApplicationController
   def index
     if current_user.admin?
       # Buscar trilhas criadas pelo admin (ordenadas pela última criada)
-      @trilhas = current_user.owned_trails.order(created_at: :desc).limit(3)
+      # Apenas trilhas que já foram completamente geradas (summaries_generated_at presente)
+      @trilhas = current_user.owned_trails.where.not(summaries_generated_at: nil).order(created_at: :desc).limit(3)
       
       # Buscar ranking mensal dos funcionários
       employee_ids = []
