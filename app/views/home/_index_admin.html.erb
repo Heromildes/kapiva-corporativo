@@ -190,7 +190,7 @@
                   funcionarios_atribuidos += group.employees.count
                 end
                 
-                # Calcular funcionários concluídos (que completaram pelo menos 1 tópico)
+                # Calcular funcionários que concluíram a trilha por completo (todos os tópicos)
                 topic_ids = []
                 (trilha.steps || []).each do |step|
                   (step['modules'] || []).each do |module_item|
@@ -207,17 +207,21 @@
                 end
                 employee_ids_with_access = employee_ids_with_access.uniq
                 
-                # Contar employees que completaram pelo menos 1 tópico
+                # Contar employees que completaram TODOS os tópicos da trilha
                 funcionarios_concluidos = 0
                 if topic_ids.any? && employee_ids_with_access.any?
-                  funcionarios_concluidos = User.where(user_type: :employee, id: employee_ids_with_access)
-                                               .joins(:trail_dones)
-                                               .where(trail_dones: { code: topic_ids })
-                                               .distinct
-                                               .count
+                  employees_with_access = User.where(user_type: :employee, id: employee_ids_with_access)
+                  
+                  employees_with_access.each do |employee|
+                    # Verificar se o employee completou todos os tópicos
+                    completed_topics = employee.trail_dones.where(code: topic_ids).pluck(:code)
+                    if completed_topics.length == topic_ids.length
+                      funcionarios_concluidos += 1
+                    end
+                  end
                 end
                 
-                # Calcular percentual de conclusão
+                # Calcular percentual de conclusão completa
                 percentual_conclusao = funcionarios_atribuidos > 0 ? ((funcionarios_concluidos.to_f / funcionarios_atribuidos) * 100).round(1) : 0
                 
                 # Definir cor da borda baseado no índice (verde, rosa, azul, e repete)
@@ -243,11 +247,11 @@
                         <span class="font-medium text-slate-700 dark:text-navy-100"><%= funcionarios_atribuidos %></span>
                       </div>
                       <div class="flex items-center justify-between text-xs+">
-                        <span class="text-slate-500 dark:text-navy-200 font-medium">Concluídos:</span>
+                        <span class="text-slate-500 dark:text-navy-200 font-medium">Concluíram a trilha:</span>
                         <span class="font-medium text-success dark:text-success-light"><%= funcionarios_concluidos %></span>
                       </div>
                       <div class="flex items-center justify-between text-xs+">
-                        <span class="text-slate-500 dark:text-navy-200 font-medium">Progresso:</span>
+                        <span class="text-slate-500 dark:text-navy-200 font-medium">Taxa de conclusão:</span>
                         <span class="font-medium text-slate-700 dark:text-navy-100"><%= percentual_conclusao %>%</span>
                       </div>
                       <div class="mt-2">
