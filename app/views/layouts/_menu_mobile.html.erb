@@ -116,6 +116,19 @@
                       </svg>
                       Grupos de Colaboradores
                     <% end %>
+                    <%= link_to admin_cargos_path,
+                          class: "
+                            flex font-medium items-center py-2 px-4 mx-2 
+                            text-sm text-slate-600 
+                            rounded-lg transition-all duration-300 
+                            hover:bg-slate-100 
+                            dark:text-navy-200 dark:hover:bg-navy-600
+                          " do %>
+                        <svg xmlns="http://www.w3.org/2000/svg" style="margin-right: 6px;" class="size-4 text-success" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                        Cargos dos Colaboradores
+                      <% end %>
                   </div>
                 </li>
               <% end %>

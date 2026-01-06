@@ -49,18 +49,9 @@
         <!-- Cargo -->
         <label class="block">
           <span>Cargo</span>
-          <%= f.select :role, 
-                options_for_select([
-                  ['Gerente', 'gerente'],
-                  ['Coordenador', 'coordenador'],
-                  ['Supervisor', 'supervisor'],
-                  ['Analista', 'analista'],
-                  ['Assistente', 'assistente'],
-                  ['Especialista', 'especialista'],
-                  ['Consultor', 'consultor'],
-                  ['Estagiário', 'estagiario']
-                ], @employee.role),
-                { prompt: 'Selecione um cargo' },
+          <%= f.select :cargo_id, 
+                options_from_collection_for_select(Cargo.order(:name), :id, :name, @employee.cargo_id),
+                { prompt: 'Selecione um cargo (opcional)' },
                 { class: "form-select mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:hover:bg-navy-900 dark:focus:bg-navy-900" } %>
         </label>
 

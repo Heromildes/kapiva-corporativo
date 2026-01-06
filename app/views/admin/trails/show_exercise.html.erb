@@ -88,7 +88,8 @@
 
   .chatbot-messages {
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
     padding: 30px 40px;
     display: flex;
     flex-direction: column;
@@ -167,7 +168,8 @@
 
   .message-content {
     flex: 1;
-    max-width: 95%;
+    width: 100%;
+    max-width: 100%;
     background: #f3f4f6;
     padding: 20px 24px;
     border-radius: 18px 18px 18px 4px;
@@ -441,6 +443,48 @@
 
   .kapiva-typing-dots span:nth-child(3) {
     animation-delay: 0.4s;
+  }
+
+  /* Mobile responsive styles */
+  @media (max-width: 768px) {
+    .chatbot-exercise-container {
+      width: 100%;
+      margin: 16px 0 0 0;
+      border-radius: 15px;
+      height: auto;
+      min-height: auto;
+    }
+
+    .chatbot-header {
+      border-radius: 15px 15px 0 0;
+      padding: 16px;
+    }
+
+    .chatbot-messages {
+      padding: 16px;
+      justify-content: flex-start;
+      height: auto;
+    }
+
+    .message-slide {
+      padding: 16px;
+      position: relative;
+    }
+
+    .message-content {
+      padding: 16px;
+      width: 100%;
+    }
+
+    .message {
+      gap: 8px;
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+    }
   }
 </style>
 

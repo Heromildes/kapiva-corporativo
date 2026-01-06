@@ -4,7 +4,7 @@ class GenerateTopicSummary < BaseGenerator
     @content      = content.to_s.strip
     @size         = size.to_s.strip
     @observations = observations.to_s.strip
-    super(timeout: timeout, temperature: 0.2)
+    super(timeout: timeout, temperature: 0.4)
   end
 
   # Sobrescreve o request_body do BaseGenerator para aumentar o limite de saída
@@ -74,6 +74,7 @@ class GenerateTopicSummary < BaseGenerator
       - Use HTML para formatação no campo "texto" das explicações
       - Dentro das strings JSON, use \\n para quebras de linha e \\t para tabulações; não inclua quebras literais
       - O array "conteudo" deve ter pelo menos 4 itens (2 explicações e 2 exercícios)
+      - DISTRIBUA AS RESPOSTAS CORRETAS DE FORMA ALEATÓRIA: varie a posição da resposta correta entre todas as opções disponíveis (0, 1, 2, 3). Não concentre as respostas corretas sempre nas mesmas posições. Cada exercício deve ter a resposta correta em uma posição diferente dos anteriores, garantindo uma distribuição equilibrada entre todas as opções.
       #{ @size == "grande" ? "- Gere um conteúdo extenso com pelo menos 6 explicações e 6 exercícios" : "- Gere um conteúdo objetivo com pelo menos 3 explicações e 3 exercícios" }
     PROMPT
   end

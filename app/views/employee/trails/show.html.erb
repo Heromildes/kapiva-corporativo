@@ -255,21 +255,15 @@
                                    x-transition:leave-end="opacity-0 scale-95"
                                    class="absolute right-0 mt-2 w-48 rounded-md border border-slate-150 bg-white py-1.5 dark:border-navy-500 dark:bg-navy-700 z-10">
                                 <ul>
-                                  <% unless @completed_topics.include?(topic_id) %>
-                                    <% case topic_category %>
+                                  <% case topic_category %>
                                     <% when 'explanation' %>
                                       <li>
                                         <% if @generated_summaries[topic_id] %>
-                                          <%= link_to 'Ler Explicação', show_summary_employee_trail_path(@trail, topic_uid: topic_id), class: "flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white" %>
+                                          <%= link_to 'Ver Explicação', show_summary_employee_trail_path(@trail, topic_uid: topic_id), class: "flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white" %>
                                         <% else %>
                                           <span class="flex w-full items-center px-3 h-8 font-medium tracking-wide text-left text-slate-400 dark:text-navy-400">Explicação não disponível</span>
                                         <% end %>
                                       </li>
-                                      <% if @generated_summaries[topic_id] %>
-                                        <li>
-                                          <%= link_to 'Ouvir Explicação', show_audio_summary_employee_trail_path(@trail, topic_uid: topic_id), class: "flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white" %>
-                                        </li>
-                                      <% end %>
                                     <% when 'exercise' %>
                                       <li>
                                         <% if @generated_exercises[topic_id] %>
@@ -311,7 +305,6 @@
                                         <a href="#" class="flex w-full items-center px-3 h-8 font-medium tracking-wide text-left hover:bg-success/10 dark:hover:bg-success/20 text-slate-700 dark:text-white">Resumir vídeo</a>
                                       </li>
                                     <% end %>
-                                  <% end %>
                                 </ul>
                               </div>
                             </div>

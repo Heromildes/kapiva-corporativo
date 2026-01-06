@@ -88,7 +88,8 @@
 
   .chatbot-messages {
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
     padding: 30px 40px;
     display: flex;
     flex-direction: column;
@@ -171,7 +172,8 @@
 
   .message-content {
     flex: 1;
-    max-width: 95%;
+    width: 100%;
+    max-width: 100%;
     background: #f3f4f6;
     padding: 20px 24px;
     border-radius: 18px 18px 18px 4px;
@@ -451,6 +453,168 @@
   .kapiva-typing-dots span:nth-child(3) {
     animation-delay: 0.4s;
   }
+
+  /* Audio Controls Styles - Similar to React Native */
+  .audio-controls-wrapper {
+    border-top: 1px solid #e5e7eb;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 0 0 18px 18px;
+  }
+
+  .playback-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .control-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: background 0.2s;
+    color: #22c55e;
+  }
+
+  .control-button:hover:not(.disabled) {
+    background: #f0fdf4;
+  }
+
+  .control-button.disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+
+  .play-button {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+  }
+
+  .play-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+  }
+
+  .play-button:active {
+    transform: scale(0.95);
+  }
+
+  .speed-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .speed-button {
+    padding: 6px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.2s;
+  }
+
+  .speed-button:hover {
+    background: #f9fafb;
+    border-color: #9ca3af;
+  }
+
+  .speed-button.active {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    color: #22c55e;
+    font-weight: 600;
+  }
+
+  /* Mobile responsive styles */
+  @media (max-width: 768px) {
+    .chatbot-summary-container {
+      width: 100%;
+      margin: 16px 0 0 0;
+      border-radius: 15px;
+      height: auto;
+      min-height: auto;
+    }
+
+    .chatbot-header {
+      border-radius: 15px 15px 0 0;
+      padding: 16px;
+    }
+
+    .chatbot-messages {
+      padding: 16px;
+      justify-content: flex-start;
+      height: auto;
+    }
+
+    .message-slide {
+      padding: 16px;
+      position: relative;
+    }
+
+    .message-content {
+      padding: 16px;
+      width: 100%;
+    }
+
+    .message {
+      gap: 8px;
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+    }
+
+    .audio-controls-wrapper {
+      padding: 16px;
+    }
+
+    .playback-controls {
+      gap: 12px;
+    }
+
+    .play-button {
+      width: 48px;
+      height: 48px;
+    }
+
+    .control-button svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .speed-controls {
+      gap: 6px;
+    }
+
+    .speed-button {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+  }
 </style>
 
 <main class="main-content w-full px-[var(--margin-x)] pb-8" style="min-h-screen; background: #f1f5f9;">
@@ -480,6 +644,13 @@
     
     <!-- JSON Data (hidden) -->
     <script type="application/json" id="chatbot-content-data"><%= raw summary_json.to_json %></script>
+    <!-- Audio URLs (hidden) -->
+    <% if @topic_summary.audios.attached? %>
+      <% audio_urls = @topic_summary.audios.map { |audio| rails_blob_path(audio, only_path: true) } %>
+      <script type="application/json" id="audio-urls-data"><%= raw audio_urls.to_json %></script>
+    <% else %>
+      <script type="application/json" id="audio-urls-data">[]</script>
+    <% end %>
   <% else %>
     <div class="card mt-8" style="max-width: 900px; margin: 2rem auto;">
       <p class="text-center py-8">Explicação não disponível.</p>
@@ -537,6 +708,24 @@
   let contentData = null; // Store the content array separately
   let generatedPointExplanations = {}; // Armazena explicações de pontos já geradas { ponto: message }
   let hasExistingAttempt = <%= @existing_attempt.present? ? 'true' : 'false' %>; // Verifica se já existe uma tentativa
+  
+  // Audio state
+  let audioUrls = [];
+  let currentAudio = null;
+  let currentAudioIndex = -1;
+  let isPlaying = false;
+  let playbackSpeed = 1.0;
+  
+  // Load audio URLs
+  const audioUrlsScript = document.getElementById('audio-urls-data');
+  if (audioUrlsScript) {
+    try {
+      audioUrls = JSON.parse(audioUrlsScript.textContent);
+    } catch (e) {
+      console.error('Error parsing audio URLs:', e);
+      audioUrls = [];
+    }
+  }
   
   // Carregar explicações de pontos já geradas pelo employee
   <% if @point_explanations.present? %>
@@ -619,7 +808,108 @@
     }
   }
 
+  // Audio control functions
+  function stopCurrentAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+      isPlaying = false;
+      currentAudioIndex = -1;
+    }
+  }
+
+  function playAudio(index) {
+    if (!audioUrls || audioUrls.length === 0 || !audioUrls[index]) {
+      console.warn('Audio not available for index:', index);
+      return;
+    }
+    
+    // Se já existe um áudio no mesmo índice e está pausado, apenas retoma
+    if (currentAudio && currentAudioIndex === index && currentAudio.paused) {
+      currentAudio.play().catch(err => {
+        console.error('Error resuming audio:', err);
+      });
+      return;
+    }
+    
+    // Se é um áudio diferente, para o atual e cria novo
+    if (currentAudio && currentAudioIndex !== index) {
+      stopCurrentAudio();
+    }
+    
+    // Se não existe áudio ou é diferente, cria novo
+    if (!currentAudio || currentAudioIndex !== index) {
+      currentAudio = new Audio(audioUrls[index]);
+      currentAudio.playbackRate = playbackSpeed;
+      currentAudioIndex = index;
+      
+      currentAudio.addEventListener('ended', () => {
+        isPlaying = false;
+        currentAudio = null;
+        currentAudioIndex = -1;
+        updateAudioControls();
+      });
+      
+      currentAudio.addEventListener('play', () => {
+        isPlaying = true;
+        updateAudioControls();
+      });
+      
+      currentAudio.addEventListener('pause', () => {
+        isPlaying = false;
+        updateAudioControls();
+      });
+    }
+    
+    currentAudio.play().catch(err => {
+      console.error('Error playing audio:', err);
+    });
+  }
+
+  function pauseAudio() {
+    if (currentAudio && !currentAudio.paused) {
+      currentAudio.pause();
+    }
+  }
+
+  function changeSpeed(speed) {
+    playbackSpeed = speed;
+    if (currentAudio) {
+      currentAudio.playbackRate = speed;
+    }
+    updateAudioControls();
+  }
+
+  function updateAudioControls() {
+    const playButton = document.querySelector('.play-button');
+    if (playButton) {
+      const playIcon = playButton.querySelector('.play-icon');
+      const pauseIcon = playButton.querySelector('.pause-icon');
+      if (isPlaying) {
+        if (playIcon) playIcon.style.display = 'none';
+        if (pauseIcon) pauseIcon.style.display = 'block';
+      } else {
+        if (playIcon) playIcon.style.display = 'block';
+        if (pauseIcon) pauseIcon.style.display = 'none';
+      }
+    }
+    
+    // Update speed buttons
+    document.querySelectorAll('.speed-button').forEach(btn => {
+      const speed = parseFloat(btn.getAttribute('data-speed'));
+      if (speed === playbackSpeed) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+  }
+
   async function renderCurrentSlide() {
+    // Stop audio when changing slides
+    stopCurrentAudio();
+    
     chatMessages.innerHTML = '';
     
     // Filtra apenas mensagens do conteúdo principal (não explicações de pontos)
@@ -696,6 +986,102 @@
       
       pontosContainer.appendChild(buttonsDiv);
       content.appendChild(pontosContainer);
+    }
+
+    // Audio controls - only for main explanations (not point explanations)
+    if (!message.isPointExplanation && audioUrls && audioUrls.length > 0) {
+      const mainMessages = messages.filter(msg => !msg.isPointExplanation);
+      const explanationMessages = mainMessages.filter(msg => msg.tipo === 'explicacao');
+      const explanationIndex = explanationMessages.indexOf(message);
+      
+      if (explanationIndex >= 0 && audioUrls[explanationIndex]) {
+        const audioControlsWrapper = document.createElement('div');
+        audioControlsWrapper.className = 'audio-controls-wrapper';
+        
+        const playbackControls = document.createElement('div');
+        playbackControls.className = 'playback-controls';
+        
+        // Previous button
+        const prevButton = document.createElement('button');
+        prevButton.className = 'control-button';
+        if (currentSlideIndex === 0) {
+          prevButton.classList.add('disabled');
+        }
+        prevButton.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        `;
+        prevButton.onclick = () => {
+          if (currentSlideIndex > 0) {
+            currentSlideIndex--;
+            renderCurrentSlide();
+          }
+        };
+        playbackControls.appendChild(prevButton);
+        
+        // Play/Pause button
+        const playButton = document.createElement('button');
+        playButton.className = 'play-button';
+        playButton.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="play-icon">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pause-icon" style="display: none;">
+            <line x1="6" y1="4" x2="6" y2="20"></line>
+            <line x1="18" y1="4" x2="18" y2="20"></line>
+          </svg>
+        `;
+        playButton.onclick = () => {
+          if (isPlaying && currentAudioIndex === explanationIndex) {
+            pauseAudio();
+          } else {
+            playAudio(explanationIndex);
+          }
+        };
+        playbackControls.appendChild(playButton);
+        
+        // Next button
+        const nextButton = document.createElement('button');
+        nextButton.className = 'control-button';
+        const mainMessages = messages.filter(msg => !msg.isPointExplanation);
+        if (currentSlideIndex >= mainMessages.length - 1) {
+          nextButton.classList.add('disabled');
+        }
+        nextButton.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        `;
+        nextButton.onclick = () => {
+          const mainMessages = messages.filter(msg => !msg.isPointExplanation);
+          if (currentSlideIndex < mainMessages.length - 1) {
+            currentSlideIndex++;
+            renderCurrentSlide();
+          }
+        };
+        playbackControls.appendChild(nextButton);
+        
+        audioControlsWrapper.appendChild(playbackControls);
+        
+        // Speed controls
+        const speedControls = document.createElement('div');
+        speedControls.className = 'speed-controls';
+        [0.75, 1.0, 1.25, 1.5].forEach(speed => {
+          const speedButton = document.createElement('button');
+          speedButton.className = 'speed-button';
+          if (speed === playbackSpeed) {
+            speedButton.classList.add('active');
+          }
+          speedButton.setAttribute('data-speed', speed);
+          speedButton.textContent = speed + 'x';
+          speedButton.onclick = () => changeSpeed(speed);
+          speedControls.appendChild(speedButton);
+        });
+        audioControlsWrapper.appendChild(speedControls);
+        
+        content.appendChild(audioControlsWrapper);
+      }
     }
 
     // Botão Continuar - sempre mostra, exceto na última mensagem do conteúdo principal
@@ -896,6 +1282,9 @@
   }
 
   async function continueChat() {
+    // Stop audio when continuing
+    stopCurrentAudio();
+    
     // Se estiver explorando um ponto, volta ao conteúdo principal
     if (exploringPoint) {
       exploringPoint = false;

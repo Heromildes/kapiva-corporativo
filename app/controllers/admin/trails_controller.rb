@@ -263,10 +263,10 @@ module Admin
             TrailEmployee.create(trail: trail, employee: employee)
           end
           
-          # Iniciar job em background para gerar explicações
+          # Iniciar job em background para gerar explicações, exercícios e áudios
           GenerateTrailSummariesJob.perform_later(trail.id, current_user.id)
           
-          flash[:notice] = "Trilha gerada com sucesso! Gerando explicações..."
+          flash[:notice] = "Trilha gerada com sucesso! Gerando explicações, exercícios e áudios..."
           redirect_to admin_trail_path(trail, generating: true)
         else
           Rails.logger.error "Erro ao salvar trilha: #{trail.errors.full_messages.join(', ')}"

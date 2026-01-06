@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   namespace :admin do
     resources :employees
+    resources :cargos, only: [:index, :show, :create, :edit, :update, :destroy]
     resources :trails do
       collection do
         post :generate_api

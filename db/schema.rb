@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_15_001438) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_06_191840) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,12 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_15_001438) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "cargos", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name"
+    t.datetime "updated_at", null: false
   end
 
   create_table "employee_group_employees", force: :cascade do |t|
@@ -183,6 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_15_001438) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.bigint "cargo_id"
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -195,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_15_001438) do
     t.integer "role", default: 0
     t.datetime "updated_at", null: false
     t.integer "user_type", default: 1
+    t.index ["cargo_id"], name: "index_users_on_cargo_id"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -221,4 +229,5 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_15_001438) do
   add_foreign_key "trail_employees", "trails"
   add_foreign_key "trail_employees", "users", column: "employee_id"
   add_foreign_key "trails", "users", column: "owner_id"
+  add_foreign_key "users", "cargos"
 end

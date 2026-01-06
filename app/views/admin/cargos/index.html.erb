@@ -1,0 +1,397 @@
+<main class="main-content w-full px-[var(--margin-x)] pb-8">
+  <div class="flex items-center justify-between py-5 lg:py-6">
+    <div class="flex items-center space-x-1">
+      <h2 class="text-xl font-medium text-slate-700 line-clamp-1 dark:text-navy-50 lg:text-2xl">
+        Cargos dos Colaboradores
+      </h2>
+    </div>
+
+    <div class="flex items-center space-x-2"
+      x-data="{ showModal: false, isLoading: false, submitForm(event) {
+        event.preventDefault();
+        const form = this.$refs.modalForm;
+        if (form.checkValidity()) {
+          this.isLoading = true;
+          setTimeout(() => { form.submit(); }, 50);
+        } else {
+          form.reportValidity();
+        }
+      },
+      init() {
+        const resetState = () => {
+          this.isLoading = false
+          this.showModal = false
+          if (this.$refs.modalForm) {
+            this.$refs.modalForm.reset()
+          }
+        }
+        window.addEventListener('pageshow', resetState)
+        window.addEventListener('popstate', resetState)
+        window.addEventListener('pagehide', event => {
+          if (event.persisted) resetState()
+        })
+      }
+      }"
+      x-init="init()">
+      <button @click="showModal = true" class="btn space-x-2 bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-5" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v16m8-8H4"/>
+        </svg>
+        <span>Adicionar cargo</span>
+      </button>
+      <template x-teleport="#x-teleport-target">
+        <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+          x-show="showModal"
+          role="dialog"
+          @keydown.window.escape="showModal = false">
+          <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300"
+            @click="showModal = false"
+            x-show="showModal"
+            x-transition:enter="ease-out"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="ease-in"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0">
+          </div>
+          <div class="relative w-full max-w-lg origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700"
+            x-show="showModal"
+            x-transition:enter="ease-out"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="ease-in"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95">
+            <div class="flex justify-between rounded-t-lg bg-slate-200 px-4 py-3 dark:bg-navy-800 sm:px-5">
+              <h3 class="text-base font-medium text-slate-700 dark:text-navy-100">
+                Cadastrar Novo Cargo
+              </h3>
+              <button @click="showModal = false"
+                class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-slate-300/20 focus:bg-slate-300/20 active:bg-slate-300/25 dark:hover:bg-navy-300/20 dark:focus:bg-navy-300/20 dark:active:bg-navy-300/25">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="px-4 py-4 sm:px-5">
+              <%= form_with model: [:admin, Cargo.new], url: admin_cargos_path, method: :post, local: true, data: { turbo: false },
+              html: { "x-ref" => "modalForm", "@submit.prevent" => "submitForm" } do |f| %>
+                <div class="space-y-4">
+                  <label class="block">
+                    <span>Nome do Cargo <span class="text-error">*</span></span>
+                    <%= f.text_field :name, 
+                          placeholder: "Ex: Operador de Caixa", 
+                          required: true, 
+                          class: "form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" %>
+                  </label>
+                </div>
+                <div class="flex justify-end space-x-2 pt-4 mt-4 border-t border-slate-200 dark:border-navy-500">
+                  <button type="button" @click="showModal = false"
+                    class="btn min-w-[7rem] border border-slate-300 font-medium text-slate-700 hover:bg-slate-150 focus:bg-slate-150 active:bg-slate-150/80 dark:border-navy-450 dark:text-navy-100 dark:hover:bg-navy-500 dark:focus:bg-navy-500 dark:active:bg-navy-500/90">
+                    Cancelar
+                  </button>
+                  <button type="submit"
+                    :disabled="isLoading"
+                    class="btn min-w-[7rem] bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90"
+                    :class="isLoading && 'opacity-50 cursor-not-allowed'">
+                    <span x-show="!isLoading">Salvar</span>
+                    <span x-show="isLoading">Salvando...</span>
+                  </button>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Modal de Edição -->
+  <div
+    x-data="{ showEditModal: false, editCargoId: null, editCargoName: '', isLoading: false, submitForm(event) {
+        event.preventDefault();
+        const form = this.$refs.editModalForm;
+        if (form.checkValidity()) {
+          this.isLoading = true;
+          setTimeout(() => { form.submit(); }, 50);
+        } else {
+          form.reportValidity();
+        }
+      },
+      init() {
+        window.addEventListener('abrir-modal-editar', (event) => {
+          this.editCargoId = event.detail.id;
+          this.editCargoName = event.detail.name;
+          this.showEditModal = true;
+        });
+        const resetState = () => {
+          this.isLoading = false
+          this.showEditModal = false
+          this.editCargoId = null
+          this.editCargoName = ''
+          if (this.$refs.editModalForm) {
+            this.$refs.editModalForm.reset()
+          }
+        }
+        window.addEventListener('pageshow', resetState)
+        window.addEventListener('popstate', resetState)
+        window.addEventListener('pagehide', event => {
+          if (event.persisted) resetState()
+        })
+      }
+      }"
+      x-init="init()">
+      <template x-teleport="#x-teleport-target">
+        <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+          x-show="showEditModal"
+          role="dialog"
+          @keydown.window.escape="showEditModal = false">
+          <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300"
+            @click="showEditModal = false"
+            x-show="showEditModal"
+            x-transition:enter="ease-out"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="ease-in"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0">
+          </div>
+          <div class="relative w-full max-w-lg origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700"
+            x-show="showEditModal"
+            x-transition:enter="ease-out"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="ease-in"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95">
+            <div class="flex justify-between rounded-t-lg bg-slate-200 px-4 py-3 dark:bg-navy-800 sm:px-5">
+              <h3 class="text-base font-medium text-slate-700 dark:text-navy-100">
+                Editar Cargo
+              </h3>
+              <button @click="showEditModal = false"
+                class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-slate-300/20 focus:bg-slate-300/20 active:bg-slate-300/25 dark:hover:bg-navy-300/20 dark:focus:bg-navy-300/20 dark:active:bg-navy-300/25">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="px-4 py-4 sm:px-5">
+              <template x-if="editCargoId">
+                <form x-ref="editModalForm" 
+                      :action="'/admin/cargos/' + editCargoId" 
+                      method="post" 
+                      data-turbo="false"
+                      @submit.prevent="submitForm">
+                  <input type="hidden" name="_method" value="patch" />
+                  <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>" />
+                  <div class="space-y-4">
+                    <label class="block">
+                      <span>Nome do Cargo <span class="text-error">*</span></span>
+                      <input type="text"
+                             name="cargo[name]"
+                             x-model="editCargoName"
+                             placeholder="Ex: Operador de Caixa"
+                             required
+                             class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" />
+                    </label>
+                  </div>
+                  <div class="flex justify-end space-x-2 pt-4 mt-4 border-t border-slate-200 dark:border-navy-500">
+                    <button type="button" @click="showEditModal = false"
+                      class="btn min-w-[7rem] border border-slate-300 font-medium text-slate-700 hover:bg-slate-150 focus:bg-slate-150 active:bg-slate-150/80 dark:border-navy-450 dark:text-navy-100 dark:hover:bg-navy-500 dark:focus:bg-navy-500 dark:active:bg-navy-500/90">
+                      Cancelar
+                    </button>
+                    <button type="submit"
+                      :disabled="isLoading"
+                      class="btn min-w-[7rem] bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90"
+                      :class="isLoading && 'opacity-50 cursor-not-allowed'">
+                      <span x-show="!isLoading">Atualizar</span>
+                      <span x-show="isLoading">Atualizando...</span>
+                    </button>
+                  </div>
+                </form>
+              </template>
+            </div>
+          </div>
+        </div>
+      </template>
+  </div>
+  
+  <% if @cargos.any? %>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <% @cargos.each do |cargo| %>
+        <div class="card p-6">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <h3 class="font-semibold text-slate-700 dark:text-navy-100">
+                <%= cargo.name %>
+              </h3>
+              <p class="text-xs+ text-slate-600 dark:text-navy-300 mt-1">
+                <%= pluralize(cargo.employees.count, 'colaborador', 'colaboradores') %>
+              </p>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex items-center justify-between pt-4 border-t border-slate-200 dark:border-navy-500">
+            <span class="text-xs text-slate-500 dark:text-navy-400">
+              <%= cargo.created_at.strftime("%d/%m/%Y") %>
+            </span>
+            <div x-data="usePopper({ placement: 'bottom-end', offset: 4 })" @click.outside="isShowPopper && (isShowPopper = false)" class="inline-flex">
+              <button x-ref="popperRef" @click="isShowPopper = !isShowPopper" class="tag bg-success py-1 px-1.5 text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90">
+                <span>Opções</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4 transition-transform duration-200" :class="isShowPopper && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+              <div x-ref="popperRoot" class="popper-root" :class="isShowPopper && 'show'" style="position: absolute; z-index: 10;">
+                <div class="popper-box rounded-md border border-slate-150 bg-white py-1.5 font-inter dark:border-navy-500 dark:bg-navy-700">
+                  <ul>
+                    <li>
+                      <a href="<%= admin_cargo_path(cargo) %>"
+                         data-turbo="false"
+                         class="flex h-8 items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100"
+                         @click="isShowPopper = false">
+                        Visualizar
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#"
+                         data-turbo="false"
+                         class="flex h-8 items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100"
+                         @click.prevent="isShowPopper = false; window.dispatchEvent(new CustomEvent('abrir-modal-editar', { detail: { id: <%= cargo.id %>, name: '<%= j(cargo.name) %>' } }))">
+                        Editar
+                      </a>
+                    </li>
+                    <li>
+                      <%= form_with url: admin_cargo_path(cargo), 
+                          method: :delete,
+                          data: { turbo: false },
+                          html: { 
+                            class: "w-full",
+                            onsubmit: "return confirm('Tem certeza que deseja excluir este cargo? Esta ação não pode ser desfeita.');"
+                          } do |f| %>
+                        <button type="submit"
+                                class="flex h-8 w-full items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100"
+                                @click="isShowPopper = false">
+                          Excluir
+                        </button>
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="card bg-white dark:bg-navy-750 p-4 sm:p-5">
+      <div class="flex flex-col items-center justify-center text-center" style="height: 220px;">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-16 text-slate-400 dark:text-navy-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <p class="mt-4 text-lg font-semibold text-slate-700 dark:text-navy-100">
+          Nenhum cargo cadastrado
+        </p>
+        <p class="mt-2 text-sm text-slate-600 dark:text-navy-300">
+          Comece adicionando seu primeiro cargo
+        </p>
+        <div x-data="{ showModal: false, isLoading: false, submitForm(event) {
+          event.preventDefault();
+          const form = this.$refs.modalForm;
+          if (form.checkValidity()) {
+            this.isLoading = true;
+            setTimeout(() => { form.submit(); }, 50);
+          } else {
+            form.reportValidity();
+          }
+        },
+        init() {
+          const resetState = () => {
+            this.isLoading = false
+            this.showModal = false
+            if (this.$refs.modalForm) {
+              this.$refs.modalForm.reset()
+            }
+          }
+          window.addEventListener('pageshow', resetState)
+          window.addEventListener('popstate', resetState)
+          window.addEventListener('pagehide', event => {
+            if (event.persisted) resetState()
+          })
+        }
+        }"
+        x-init="init()">
+          <button @click="showModal = true" class="btn mt-4 bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90">
+            Adicionar cargo
+          </button>
+          <template x-teleport="#x-teleport-target">
+            <div class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-5"
+              x-show="showModal"
+              role="dialog"
+              @keydown.window.escape="showModal = false">
+              <div class="absolute inset-0 bg-slate-900/60 transition-opacity duration-300"
+                @click="showModal = false"
+                x-show="showModal"
+                x-transition:enter="ease-out"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="ease-in"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0">
+              </div>
+              <div class="relative w-full max-w-lg origin-top rounded-lg bg-white transition-all duration-300 dark:bg-navy-700"
+                x-show="showModal"
+                x-transition:enter="ease-out"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="ease-in"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95">
+                <div class="flex justify-between rounded-t-lg bg-slate-200 px-4 py-3 dark:bg-navy-800 sm:px-5">
+                  <h3 class="text-base font-medium text-slate-700 dark:text-navy-100">
+                    Cadastrar Novo Cargo
+                  </h3>
+                  <button @click="showModal = false"
+                    class="btn -mr-1.5 size-7 rounded-full p-0 hover:bg-slate-300/20 focus:bg-slate-300/20 active:bg-slate-300/25 dark:hover:bg-navy-300/20 dark:focus:bg-navy-300/20 dark:active:bg-navy-300/25">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="px-4 py-4 sm:px-5">
+                  <%= form_with model: [:admin, Cargo.new], url: admin_cargos_path, method: :post, local: true, data: { turbo: false },
+                  html: { "x-ref" => "modalForm", "@submit.prevent" => "submitForm" } do |f| %>
+                    <div class="space-y-4">
+                      <label class="block">
+                        <span>Nome do Cargo <span class="text-error">*</span></span>
+                        <%= f.text_field :name, 
+                              placeholder: "Ex: Operador de Caixa", 
+                              required: true, 
+                              class: "form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" %>
+                      </label>
+                    </div>
+                    <div class="flex justify-end space-x-2 pt-4 mt-4 border-t border-slate-200 dark:border-navy-500">
+                      <button type="button" @click="showModal = false"
+                        class="btn min-w-[7rem] border border-slate-300 font-medium text-slate-700 hover:bg-slate-150 focus:bg-slate-150 active:bg-slate-150/80 dark:border-navy-450 dark:text-navy-100 dark:hover:bg-navy-500 dark:focus:bg-navy-500 dark:active:bg-navy-500/90">
+                        Cancelar
+                      </button>
+                      <button type="submit"
+                        :disabled="isLoading"
+                        class="btn min-w-[7rem] bg-success font-medium text-white hover:bg-success-focus focus:bg-success-focus active:bg-success-focus/90 dark:bg-success dark:hover:bg-success-focus dark:focus:bg-success-focus dark:active:bg-success/90"
+                        :class="isLoading && 'opacity-50 cursor-not-allowed'">
+                        <span x-show="!isLoading">Salvar</span>
+                        <span x-show="isLoading">Salvando...</span>
+                      </button>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</main>
+

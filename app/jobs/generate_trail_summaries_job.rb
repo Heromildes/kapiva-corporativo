@@ -37,6 +37,7 @@ class GenerateTrailSummariesJob < ApplicationJob
     end
     
     # Gerar explicação para cada tópico
+    created_summaries = []
     explanation_topics.each do |topic_data|
       begin
         service = GenerateTopicSummary.new(
@@ -50,7 +51,7 @@ class GenerateTrailSummariesJob < ApplicationJob
         result = service.call
         
         if result[:success]
-          trail.topic_summaries.create!(
+          topic_summary = trail.topic_summaries.create!(
             topic_uid: topic_data[:topic_uid],
             subject: trail.title,
             content: topic_data[:title],
@@ -59,11 +60,30 @@ class GenerateTrailSummariesJob < ApplicationJob
             result: result[:result],
             owner: user
           )
+          created_summaries << topic_summary
         else
           Rails.logger.error "[GenerateTrailSummariesJob] Erro ao gerar explicação para tópico #{topic_data[:topic_uid]}: #{result[:error]}"
         end
       rescue => e
         Rails.logger.error "[GenerateTrailSummariesJob] Exceção ao gerar explicação para tópico #{topic_data[:topic_uid]}: #{e.message}"
+        Rails.logger.error e.backtrace.join("\n")
+      end
+    end
+    
+    # Gerar áudios para cada summary criado
+    created_summaries.each do |topic_summary|
+      begin
+        Rails.logger.info "[GenerateTrailSummariesJob] Gerando áudio para summary #{topic_summary.topic_uid}"
+        audio_service = GenerateTopicAudio.new(topic_summary: topic_summary)
+        audio_result = audio_service.call
+        
+        if audio_result[:success]
+          Rails.logger.info "[GenerateTrailSummariesJob] Áudio gerado com sucesso para summary #{topic_summary.topic_uid}"
+        else
+          Rails.logger.error "[GenerateTrailSummariesJob] Erro ao gerar áudio para summary #{topic_summary.topic_uid}: #{audio_result[:error]}"
+        end
+      rescue => e
+        Rails.logger.error "[GenerateTrailSummariesJob] Exceção ao gerar áudio para summary #{topic_summary.topic_uid}: #{e.message}"
         Rails.logger.error e.backtrace.join("\n")
       end
     end
