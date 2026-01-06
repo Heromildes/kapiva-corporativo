@@ -47,7 +47,7 @@ module Admin
     end
 
     def cargo_params
-      params.require(:cargo).permit(:name)
+      params.require(:cargo).permit(:name, :color)
     end
   end
 end

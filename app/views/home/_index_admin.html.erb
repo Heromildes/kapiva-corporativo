@@ -182,7 +182,7 @@
         </div>
         <% if @trilhas.present? %>
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 mt-3">
-            <% @trilhas.each do |trilha| %>
+            <% @trilhas.each_with_index do |trilha, index| %>
               <% 
                 # Calcular funcionários atribuídos (diretamente + via grupos)
                 funcionarios_atribuidos = trilha.employees.count
@@ -219,6 +219,10 @@
                 
                 # Calcular percentual de conclusão
                 percentual_conclusao = funcionarios_atribuidos > 0 ? ((funcionarios_concluidos.to_f / funcionarios_atribuidos) * 100).round(1) : 0
+                
+                # Definir cor da borda baseado no índice (verde, rosa, azul, e repete)
+                border_colors = ['#2DCDAA', '#f000b9', '#3b82f6']
+                border_color = border_colors[index % 3]
               %>
               <div class="card">
                 <div class="flex flex-1 flex-col justify-between p-4 sm:px-5">
@@ -257,7 +261,7 @@
                     <span class="text-xs text-slate-500 dark:text-navy-200">
                       Criada em <%= trilha.created_at.strftime("%d/%m/%Y") %>
                     </span>
-                    <%= link_to edit_admin_trail_path(trilha), class: "tag bg-success py-1 px-2 text-white hover:bg-success-focus" do %>
+                    <%= link_to admin_trail_path(trilha), class: "tag bg-success py-1 px-2 text-white hover:bg-success-focus", data: { turbo: false } do %>
                       Visualizar
                     <% end %>
                   </div>

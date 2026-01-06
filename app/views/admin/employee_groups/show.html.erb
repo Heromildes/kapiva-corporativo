@@ -118,9 +118,20 @@
                          class="form-checkbox is-basic size-5 rounded border-slate-400/70 checked:bg-success checked:border-success hover:border-success focus:border-success dark:border-navy-400 dark:checked:bg-success dark:checked:border-success dark:hover:border-success dark:focus:border-success"
                          @click.stop="toggleEmployee(<%= employee.id %>)" />
                   <div class="flex-1">
-                    <p class="text-sm font-medium text-slate-700 dark:text-navy-100">
-                      <%= employee.name || 'Sem nome' %>
-                    </p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <p class="text-sm font-medium text-slate-700 dark:text-navy-100">
+                        <%= employee.name || 'Sem nome' %>
+                      </p>
+                      <% if employee.cargo.present? %>
+                        <span class="badge text-xs rounded-full" style="background-color: <%= employee.cargo.color_bg_rgba %>; color: <%= employee.cargo.color_hex %>;">
+                          <%= employee.cargo.name %>
+                        </span>
+                      <% else %>
+                        <span class="badge text-xs rounded-full" style="background-color: #e2e8f0; color: #475569;">
+                          Sem cargo
+                        </span>
+                      <% end %>
+                    </div>
                     <p class="text-xs text-slate-500 dark:text-navy-400">
                       <%= employee.email %>
                     </p>
@@ -199,9 +210,20 @@
                     <%= image_tag 'avatar.jpeg', alt: "avatar", class: "mask is-squircle" %>
                   </div>
                   <div class="flex-1">
-                    <h3 class="font-semibold text-slate-700 dark:text-navy-100 text-sm">
-                      <%= employee.name || 'Sem nome' %>
-                    </h3>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="font-semibold text-slate-700 dark:text-navy-100 text-sm">
+                        <%= employee.name || 'Sem nome' %>
+                      </h3>
+                      <% if employee.cargo.present? %>
+                        <span class="badge text-xs rounded-full" style="background-color: <%= employee.cargo.color_bg_rgba %>; color: <%= employee.cargo.color_hex %>;">
+                          <%= employee.cargo.name %>
+                        </span>
+                      <% else %>
+                        <span class="badge text-xs rounded-full" style="background-color: #e2e8f0; color: #475569;">
+                          Sem cargo
+                        </span>
+                      <% end %>
+                    </div>
                     <p class="text-xs text-slate-600 dark:text-navy-300 mt-1">
                       <%= employee.email %>
                     </p>

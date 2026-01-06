@@ -84,6 +84,19 @@
                           required: true, 
                           class: "form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" %>
                   </label>
+                  <label class="block">
+                    <span>Cor personalizada <span class="text-error">*</span></span>
+                    <%= f.select :color, 
+                          options_for_select([
+                            ['🟢 Verde', 'success'],
+                            ['🔵 Azul', 'primary'],
+                            ['🟠 Laranja', 'warning'],
+                            ['🔴 Vermelho', 'error'],
+                            ['🟣 Rosa', 'secondary']
+                          ], 'success'),
+                          { prompt: 'Selecione uma cor' },
+                          { required: true, class: "form-select mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:hover:bg-navy-900 dark:focus:bg-navy-900" } %>
+                  </label>
                 </div>
                 <div class="flex justify-end space-x-2 pt-4 mt-4 border-t border-slate-200 dark:border-navy-500">
                   <button type="button" @click="showModal = false"
@@ -108,7 +121,7 @@
 
   <!-- Modal de Edição -->
   <div
-    x-data="{ showEditModal: false, editCargoId: null, editCargoName: '', isLoading: false, submitForm(event) {
+    x-data="{ showEditModal: false, editCargoId: null, editCargoName: '', editCargoColor: 'success', isLoading: false, submitForm(event) {
         event.preventDefault();
         const form = this.$refs.editModalForm;
         if (form.checkValidity()) {
@@ -122,6 +135,7 @@
         window.addEventListener('abrir-modal-editar', (event) => {
           this.editCargoId = event.detail.id;
           this.editCargoName = event.detail.name;
+          this.editCargoColor = event.detail.color || 'success';
           this.showEditModal = true;
         });
         const resetState = () => {
@@ -129,6 +143,7 @@
           this.showEditModal = false
           this.editCargoId = null
           this.editCargoName = ''
+          this.editCargoColor = 'success'
           if (this.$refs.editModalForm) {
             this.$refs.editModalForm.reset()
           }
@@ -194,6 +209,20 @@
                              required
                              class="form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" />
                     </label>
+                    <label class="block">
+                      <span>Cor personalizada <span class="text-error">*</span></span>
+                      <select name="cargo[color]"
+                             x-model="editCargoColor"
+                             required
+                             class="form-select mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:hover:bg-navy-900 dark:focus:bg-navy-900">
+                        <option value="">Selecione uma cor</option>
+                        <option value="success">🟢 Verde</option>
+                        <option value="primary">🔵 Azul</option>
+                        <option value="warning">🟠 Laranja</option>
+                        <option value="error">🔴 Vermelho</option>
+                        <option value="secondary">🟣 Rosa</option>
+                      </select>
+                    </label>
                   </div>
                   <div class="flex justify-end space-x-2 pt-4 mt-4 border-t border-slate-200 dark:border-navy-500">
                     <button type="button" @click="showEditModal = false"
@@ -219,7 +248,7 @@
   <% if @cargos.any? %>
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <% @cargos.each do |cargo| %>
-        <div class="card p-6">
+        <div class="card p-6 relative overflow-hidden" style="border-left: 4px solid <%= cargo.color_hex %>; border-radius: 0.5rem;">
           <div class="flex items-start justify-between">
             <div class="flex-1">
               <h3 class="font-semibold text-slate-700 dark:text-navy-100">
@@ -257,7 +286,7 @@
                       <a href="#"
                          data-turbo="false"
                          class="flex h-8 items-center px-3 pr-8 font-medium tracking-wide outline-none transition-all hover:bg-slate-100 hover:text-slate-800 focus:bg-slate-100 focus:text-slate-800 dark:hover:bg-navy-600 dark:hover:text-navy-100 dark:focus:bg-navy-600 dark:focus:text-navy-100"
-                         @click.prevent="isShowPopper = false; window.dispatchEvent(new CustomEvent('abrir-modal-editar', { detail: { id: <%= cargo.id %>, name: '<%= j(cargo.name) %>' } }))">
+                         @click.prevent="isShowPopper = false; window.dispatchEvent(new CustomEvent('abrir-modal-editar', { detail: { id: <%= cargo.id %>, name: '<%= j(cargo.name) %>', color: '<%= cargo.color || 'success' %>' } }))">
                         Editar
                       </a>
                     </li>
@@ -369,6 +398,19 @@
                               placeholder: "Ex: Operador de Caixa", 
                               required: true, 
                               class: "form-input mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 placeholder:text-slate-400 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:placeholder:text-navy-300 dark:hover:bg-navy-900 dark:focus:bg-navy-900" %>
+                      </label>
+                      <label class="block">
+                        <span>Cor personalizada <span class="text-error">*</span></span>
+                        <%= f.select :color, 
+                              options_for_select([
+                                ['Verde (success)', 'success'],
+                                ['Azul (primary)', 'primary'],
+                                ['Laranja (warning)', 'warning'],
+                                ['Vermelho (error)', 'error'],
+                                ['Rosa (secondary)', 'secondary']
+                              ], 'success'),
+                              { prompt: 'Selecione uma cor' },
+                              { required: true, class: "form-select mt-1.5 w-full rounded-lg bg-slate-150 px-3 py-2 ring-success/50 hover:bg-slate-200 focus:ring dark:bg-navy-900/90 dark:ring-success/50 dark:hover:bg-navy-900 dark:focus:bg-navy-900" } %>
                       </label>
                     </div>
                     <div class="flex justify-end space-x-2 pt-4 mt-4 border-t border-slate-200 dark:border-navy-500">

@@ -36,7 +36,7 @@
                 </p>
                 <div class="mt-2 flex flex-wrap gap-1">
                   <% if employee.cargo.present? %>
-                    <span class="badge text-xs rounded-full" style="background-color: rgba(16, 185, 129, 0.1); color: #10b981;">
+                    <span class="badge text-xs rounded-full" style="background-color: <%= employee.cargo.color_bg_rgba %>; color: <%= employee.cargo.color_hex %>;">
                       <%= employee.cargo.name %>
                     </span>
                   <% else %>
