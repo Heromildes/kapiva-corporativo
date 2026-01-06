@@ -5,12 +5,7 @@
   <div class="ranking-header">
     <div class="ranking-header-content">
       <div class="ranking-back-button">
-        <%= link_to admin_trail_path(@trail), class: "back-link" do %>
-          <svg class="back-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-          </svg>
-        <% end %>
-        <h1 class="ranking-title">
+        <h2 class="ranking-title">
           <svg class="ranking-title-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M16.5 20.5H7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M13 18.5C13 19.0523 12.5523 19.5 12 19.5C11.4477 19.5 11 19.0523 11 18.5H13ZM11 18.5V16H13V18.5H11Z" fill="currentColor"/>
@@ -20,7 +15,7 @@
             <path d="M16.5 11.3593V7.5C16.5 6.39543 15.6046 5.5 14.5 5.5H9.5C8.39543 5.5 7.5 6.39543 7.5 7.5V11.3593C7.5 12.6967 8.16841 13.9456 9.2812 14.6875L11.4453 16.1302C11.7812 16.3541 12.2188 16.3541 12.5547 16.1302L14.7188 14.6875C15.8316 13.9456 16.5 12.6967 16.5 11.3593Z" stroke="currentColor" stroke-width="2"/>
           </svg>
           Ranking da Trilha
-        </h1>
+        </h2>
       </div>
       <h2 class="ranking-trail-title"><%= @trail.title %></h2>
       <p class="ranking-subtitle">Ranking baseado na experiência ganha nesta trilha</p>
@@ -120,26 +115,38 @@
       <h2 class="section-title">Ranking Completo</h2>
     </div>
     
-    <div class="leaderboard">
-      <% @trail_rankings.each_with_index do |ranking, index| %>
-        <div class="leaderboard-row <%= 'leaderboard-row-current' if ranking[:employee] == current_user %>">
-          <div class="leaderboard-rank">
-            <span class="leaderboard-rank-number"><%= index + 1 %></span>
-          </div>
-          <div class="leaderboard-user">
-            <div class="leaderboard-avatar">
-              <div class="leaderboard-avatar-circle">
-                <%= ranking[:employee].name&.first&.upcase || 'U' %>
-              </div>
+    <% if @trail_rankings.present? && @trail_rankings.any? %>
+      <div class="leaderboard">
+        <% @trail_rankings.each_with_index do |ranking, index| %>
+          <div class="leaderboard-row <%= 'leaderboard-row-current' if ranking[:employee] == current_user %>">
+            <div class="leaderboard-rank">
+              <span class="leaderboard-rank-number"><%= index + 1 %></span>
             </div>
-            <span class="leaderboard-name"><%= ranking[:employee].name %></span>
+            <div class="leaderboard-user">
+              <div class="leaderboard-avatar">
+                <div class="leaderboard-avatar-circle">
+                  <%= ranking[:employee].name&.first&.upcase || 'U' %>
+                </div>
+              </div>
+              <span class="leaderboard-name"><%= ranking[:employee].name %></span>
+            </div>
+            <div class="leaderboard-xp">
+              <span class="leaderboard-xp-value"><%= ranking[:xp] %> pts</span>
+            </div>
           </div>
-          <div class="leaderboard-xp">
-            <span class="leaderboard-xp-value"><%= ranking[:xp] %> pts</span>
-          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
         </div>
-      <% end %>
-    </div>
+        <p class="empty-state-text">Nenhum colaborador nesta trilha</p>
+        <p class="empty-state-subtext">Compartilhe esta trilha com colaboradores ou grupos para começar o ranking.</p>
+      </div>
+    <% end %>
   </div>
 </main>
 
@@ -542,6 +549,35 @@
     font-weight: 700;
     color: #1d1d1f;
     line-height: 1;
+  }
+
+  /* Empty State */
+  .empty-state {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 4rem 2rem;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .empty-state-icon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .empty-state-text {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .empty-state-subtext {
+    font-size: 1rem;
+    color: #86868b;
+    margin: 0;
+    line-height: 1.5;
   }
 
   /* Responsividade */

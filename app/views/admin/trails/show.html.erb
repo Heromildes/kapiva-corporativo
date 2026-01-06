@@ -18,14 +18,6 @@
           </div>
           
           <div style="display: flex; gap: 0.5rem;">
-            <% if current_user.id == @trail.owner_id %>
-              <%= link_to edit_admin_trail_path(@trail), class: "btn h-9 px-4 bg-info text-white hover:bg-info-focus text-sm font-medium rounded-lg", data: { turbo: false } do %>
-                <svg class="size-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                </svg>
-                Editar trilha
-              <% end %>
-            <% end %>
             <%= link_to trail_ranking_admin_trail_path(@trail), class: "btn h-9 px-4 bg-success text-white hover:bg-success-focus text-sm font-medium rounded-lg", data: { turbo: false } do %>
               <svg class="size-4 mr-1" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M16.5 20.5H7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
